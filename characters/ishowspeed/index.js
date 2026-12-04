@@ -1,5 +1,5 @@
-import { buildIShowSpeedModel } from "./model.js";
-import { createIShowSpeedAnimator } from "./animation.js";
+import { buildIShowSpeedModel } from "./model/build-model.js";
+import { createIShowSpeedAnimator } from "./animations/controller.js";
 
 export function createIShowSpeed(THREE, renderer) {
   const model = buildIShowSpeedModel(THREE, renderer);
