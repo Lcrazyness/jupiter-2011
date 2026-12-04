@@ -25,7 +25,7 @@ jupiter-2011/
 │       └── create-world.js
 └── characters/
     ├── README.md
-    └── ishow speed/
+    └── ishowspeed/
         ├── index.js
         ├── model/
         ├── materials/
