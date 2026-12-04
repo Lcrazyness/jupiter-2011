@@ -1,11 +1,5 @@
 # Character textures
 
-Place the finished texture atlas and individual texture maps for this character here. Suggested names:
-- speed-body-atlas.png
-- speed-face.png
-- speed-hair.png
-- speed-shirt.png
-- speed-pants.png
-- speed-shoes.png
+The current runtime texture generator creates separate fabric maps for the red shirt, dark pants, and light shoes. Materials and geometry UVs are wired up in the character model.
 
-The current prototype uses procedural Three.js materials from the character materials module. Add the final artwork here when the texture sheet is ready.
+Future hand-painted character atlases can be added here as image files and plugged into `materials/index.js`. Face, hair, and clothing remain independently editable.
