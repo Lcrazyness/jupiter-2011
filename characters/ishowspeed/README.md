@@ -1,15 +1,22 @@
 # IShowSpeed character
 
-This folder owns the player character. It is isolated from the world and movement code so additional playable characters can be added under characters/ without rewriting the controller.
+This is a self-contained playable character. The shared player controller and camera never import code from this folder; the game loads the character through `index.js`.
 
-## Files
-- model.js assembles the low-poly 3D body from separate head, hair locks, torso, arms, hands, legs, and shoes.
-- materials.js creates the current procedural fabric, skin, hair, and face materials.
-- animation.js drives idle, walk, and sprint poses using the model joint pivots.
-- index.js is the public character entry point used by the game.
+## Folder layout
 
-## Visual specification
-Black, mostly straight freeform dreadlocks with many locks falling forward from the crown over the forehead; faded sides; natural small eyes; no beard; faint transparent mustache; neutral idle mouth; red shirt, dark pants, and light shoes.
+- `model/build-model.js` — assembles individual 3D mesh pieces.
+- `materials/index.js` — defines the character's low-poly materials.
+- `textures/create-textures.js` — builds the shirt, pants, and shoe texture maps at runtime.
+- `rig/create-rig.js` — creates the character's named bone hierarchy.
+- `animations/controller.js` — idle, walk, sprint, and jump pose controller.
+- `index.js` — public entry point used by the game.
 
-## Asset folders
-textures/ is reserved for final painted texture maps. rig/ is reserved for exported skeleton data or a future GLB/GLTF rig. animations/ is reserved for authored animation clips. Current meshes and procedural materials are generated in JavaScript, so the prototype runs without external character downloads.
+## Character design
+
+The model is made from separate head, dreadlock, torso, upper/lower arm, hand, upper/lower leg, and shoe meshes. The face is oriented toward local +Z. The hair is black with dense, mostly straight freeform dreadlocks coming from the crown and falling forward over the forehead, with a short faded side cut. The face has small natural eyes, no beard, a very faint mustache, and a neutral mouth at idle.
+
+The clothing textures are currently generated procedurally in the browser so the character works without external downloads. The texture folder is where final hand-painted maps/UV atlases can replace them later.
+
+## Adding another character
+
+Create another sibling folder under `characters/` with the same public `index.js` contract: export a function returning `{ group, animate }`. Keep its mesh, materials, rig, textures, and animation controller in that character's own folder.
