@@ -1,5 +1,5 @@
 export function createThirdPersonCamera(THREE, camera, canvas, target) {
-  let yaw = Math.PI;
+  let yaw = 0;
   let pitch = 0.26;
   let distance = 5.8;
   let dragging = false;
