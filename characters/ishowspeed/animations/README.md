@@ -1,3 +1,3 @@
 # Character animations
 
-The current procedural idle, walk, and sprint animation logic is in the character animation module. Place future authored clips here, for example idle.glb, walk.glb, run.glb, and jump.glb.
+`controller.js` animates the named rig bones for neutral idle, walking, sprinting, and jumping. Movement state comes from the reusable player controller in `src/player/`.
