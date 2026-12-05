@@ -1,6 +1,6 @@
 # Jupiter Incident 2011
 
-A browser-based 3D open-world prototype inspired by the fictional Jupiter Incident 2011 meme. The visual target is early-2000s, low-poly console graphics with a simple third-person player foundation.
+A browser-based 3D open-world prototype inspired by the fictional Jupiter Incident 2011 meme. The visual direction is low-poly and early-2000s console inspired.
 
 ## Play
 
@@ -8,43 +8,23 @@ Open `index.html` through GitHub Pages or run a local static web server from the
 
 ## Project structure
 
-```
-jupiter-2011/
-├── index.html
-├── styles/
-│   └── game.css
-├── src/
-│   ├── main.js
-│   ├── player/
-│   │   ├── movement-controller.js
-│   │   └── third-person-camera.js
-│   ├── ui/
-│   │   └── hud.js
-│   └── world/
-│       ├── create-baseplate.js
-│       └── create-world.js
-└── characters/
-    ├── README.md
-    └── ishowspeed/
-        ├── index.js
-        ├── model/
-        ├── materials/
-        ├── rig/
-        ├── animations/
-        └── textures/
-```
+- `index.html` — game page and HUD
+- `styles/game.css` — interface styling
+- `src/main.js` — game startup and render loop
+- `src/world/` — baseplate, lighting, and playground props
+- `src/player/` — movement controller and third-person camera
+- `src/ui/` — speed and movement HUD
+- `characters/ishowspeed/` — dedicated model, materials, rig, animation, and source textures
 
-Each playable character owns its own model, materials, rig, animation controller, and texture assets. Reusable movement, camera, HUD, and world systems stay outside the character folders.
+## IShowSpeed character
 
-## Current playable prototype
+The player model is assembled from separate low-poly 3D body parts on a named rig. It uses the uploaded source texture sheet in-game:
+- The face is split vertically into left and right head-wrap images and applied directly to the head UV surfaces.
+- Shirt front/back, sleeves, skin strips, hands, pants panels, and shoe panels each use their own region from the source atlas.
+- The head is a short egg-shaped profile; the torso and limbs use rounded profiles rather than box-shaped body parts.
+- Black mostly straight freeform dreadlocks are modeled over the top/front of the head, with a close fade at the sides.
 
-- Real Three.js 3D low-poly IShowSpeed character assembled from separate meshes.
-- Black freeform dreadlocks hanging forward, a faded side cut, small eyes, no beard, faint mustache, and neutral idle mouth.
-- Named bone hierarchy with independently animated arms, elbows, legs, knees, ankles, spine, and head.
-- Runtime texture maps for the red shirt, pants, and shoes.
-- Textured 100 × 100 baseplate playground, spawn marker, crates, and light poles.
-- Third-person camera with drag orbit, optional pointer-lock mouse look, and scroll-wheel zoom.
-- Camera-relative movement, sprinting, jumping, and idle/walk/sprint/jump animation states.
+The face is not recreated with geometric eyes/nose/mouth. It comes from the actual two face texture images in `characters/ishowspeed/textures/maps/`.
 
 ## Controls
 
@@ -57,4 +37,4 @@ Each playable character owns its own model, materials, rig, animation controller
 | Mouse wheel | Zoom camera |
 | Enable mouse look | Lock pointer for mouse-look; press Escape to release |
 
-This is the playable foundation. The character is currently assembled procedurally in Three.js; a final hand-painted UV atlas, Blender-authored weighted rig/GLB, and full open-world systems are future asset steps.
+This is a GTA III-era inspired low-poly browser prototype, not a photorealistic scan or a final Blender-authored GLB. The 3D silhouette, UV texture mapping, rig, and movement are in place for further art refinement.
