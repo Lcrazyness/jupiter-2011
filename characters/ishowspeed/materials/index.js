@@ -5,6 +5,7 @@ export function createCharacterMaterials(THREE, renderer) {
   const atlasUrl = new URL("../textures/maps/speed-atlas.webp", import.meta.url).href;
   const faceLeftUrl = new URL("../textures/maps/head-left.webp", import.meta.url).href;
   const faceRightUrl = new URL("../textures/maps/head-right.webp", import.meta.url).href;
+  const rearScalpUrl = new URL("../textures/maps/head-back.svg", import.meta.url).href;
   const handLeftUrl = new URL("../textures/maps/hand-left.webp", import.meta.url).href;
   const handRightUrl = new URL("../textures/maps/hand-right.webp", import.meta.url).href;
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -24,6 +25,7 @@ export function createCharacterMaterials(THREE, renderer) {
     const map = loader.load(atlasUrl);
     map.wrapS = THREE.ClampToEdgeWrapping;
     map.wrapT = THREE.ClampToEdgeWrapping;
+    map.flipY = true;
     map.offset.set(x / CHARACTER_ATLAS_SIZE, 1 - (y + height) / CHARACTER_ATLAS_SIZE);
     map.repeat.set(width / CHARACTER_ATLAS_SIZE, height / CHARACTER_ATLAS_SIZE);
     return configureTexture(map);
@@ -37,7 +39,12 @@ export function createCharacterMaterials(THREE, renderer) {
     return configureTexture(map);
   }
 
-  const fabric = { roughness: 0.94, metalness: 0, flatShading: false };
+  const fabric = {
+    roughness: 0.94,
+    metalness: 0,
+    flatShading: false,
+    side: THREE.DoubleSide
+  };
   const panel = { roughness: 0.92, metalness: 0, side: THREE.DoubleSide };
   const face = {
     color: 0xffffff,
@@ -60,15 +67,12 @@ export function createCharacterMaterials(THREE, renderer) {
     }),
     faceLeft: new THREE.MeshStandardMaterial({ map: imageMap(faceLeftUrl), ...face }),
     faceRight: new THREE.MeshStandardMaterial({ map: imageMap(faceRightUrl), ...face }),
-    dreadlocks: new THREE.MeshStandardMaterial({
-      color: 0x070707,
-      roughness: 0.99,
-      flatShading: true
-    }),
-    fade: new THREE.MeshStandardMaterial({
-      color: 0x30211d,
-      roughness: 1,
-      flatShading: true
+    rearScalp: new THREE.MeshStandardMaterial({
+      map: imageMap(rearScalpUrl),
+      color: 0xffffff,
+      roughness: 0.97,
+      metalness: 0,
+      side: THREE.DoubleSide
     }),
     shirtFront: new THREE.MeshStandardMaterial({ map: atlasMap("shirtFront"), ...fabric }),
     shirtBack: new THREE.MeshStandardMaterial({ map: atlasMap("shirtBack"), ...fabric }),
