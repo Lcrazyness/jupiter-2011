@@ -17,7 +17,7 @@ The head uses a short egg-shaped profile rather than a tall sphere. The torso is
 
 Textures are assigned by body part:
 - Skin texture: head, neck, ears, arms, and hands.
-- Hair texture: scalp, individual dreadlocks, and eyebrows.
+- Hair texture: scalp, individual dreadlocks, and eyebrows; fade texture: closely cropped side hair.
 - Shirt texture: torso.
 - Plain shirt fabric: sleeves.
 - Pants texture: hips, thighs, and lower legs.
