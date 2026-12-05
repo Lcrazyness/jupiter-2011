@@ -5,6 +5,8 @@ export function createCharacterMaterials(THREE, renderer) {
   const atlasUrl = new URL("../textures/maps/speed-atlas.webp", import.meta.url).href;
   const faceLeftUrl = new URL("../textures/maps/head-left.webp", import.meta.url).href;
   const faceRightUrl = new URL("../textures/maps/head-right.webp", import.meta.url).href;
+  const handLeftUrl = new URL("../textures/maps/hand-left.webp", import.meta.url).href;
+  const handRightUrl = new URL("../textures/maps/hand-right.webp", import.meta.url).href;
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
   function configureTexture(texture) {
@@ -105,18 +107,28 @@ export function createCharacterMaterials(THREE, renderer) {
       depthWrite: false
     }),
     handLeft: new THREE.MeshStandardMaterial({
-      map: atlasMap("handLeft"),
-      ...panel,
+      map: imageMap(handLeftUrl),
+      color: 0xffffff,
+      roughness: 0.96,
+      metalness: 0,
+      side: THREE.DoubleSide,
       transparent: true,
-      alphaTest: 0.035,
-      depthWrite: false
+      alphaTest: 0.045,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
     }),
     handRight: new THREE.MeshStandardMaterial({
-      map: atlasMap("handRight"),
-      ...panel,
+      map: imageMap(handRightUrl),
+      color: 0xffffff,
+      roughness: 0.96,
+      metalness: 0,
+      side: THREE.DoubleSide,
       transparent: true,
-      alphaTest: 0.035,
-      depthWrite: false
+      alphaTest: 0.045,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1
     }),
     pantsWaistFront: new THREE.MeshStandardMaterial({ map: atlasMap("pantsWaistFront"), ...fabric }),
     pantsWaistBack: new THREE.MeshStandardMaterial({ map: atlasMap("pantsWaistBack"), ...fabric }),
