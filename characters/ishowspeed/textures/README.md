@@ -1,10 +1,9 @@
 # IShowSpeed source texture assets
 
-The files under `maps/` are used by the active character model:
+The active character loads individual image maps from `maps/`:
 
-- `speed-atlas.webp` — downscaled source atlas for the shirt, sleeves, arms, hands, pants, and shoes.
-- `head-left.webp` — left half of the original face/head art.
-- `head-right.webp` — right half of the original face/head art.
-- `texture-regions.js` — crop coordinates into the atlas.
+- `speed-atlas.webp` — shirt front/back, sleeves, arm strips, pants, and shoe regions.
+- `head-left.webp` and `head-right.webp` — the two halves of the original head/face sheet. Each image wraps a complete left or right hemisphere from the front centre seam, around the side, to the rear centre seam.
+- `hand-left.webp` and `hand-right.webp` — separate hand images with their dark source background removed. They are vertically oriented so the wrist joins the forearm at the top and the fingers point down.
 
-The face is intentionally two separate image wraps on the front of the head. Do not replace those maps with procedural eye, nose, mouth, or skin geometry.
+`texture-regions.js` contains only regions that are still cropped from the clothing atlas. The face and hand images load directly as their own maps.
