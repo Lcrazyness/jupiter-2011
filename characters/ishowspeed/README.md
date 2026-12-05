@@ -19,4 +19,4 @@ The game character uses the user's uploaded texture sheet as actual image maps. 
 - Sleeve panels, arm skin strips, and both hands each use their own source regions.
 - Pants waistband, individual front/back trouser panels, shoe sides, shoe tops, and heels each have mapped materials.
 
-The head uses a short egg-shaped low-poly mesh. The torso and limbs use rounded profiles and are separate for animation. Black, mostly straight freeform dreadlocks are modeled over the head-wrap hair silhouette while keeping the face visible.
+The head uses a short egg-shaped low-poly mesh. The split face wraps supply the front hairline and facial details; a shallow, atlas-textured crown and a few side locks provide scalp depth without creating a large black helmet. The thigh meshes are offset from the hip pivots to meet the knee/shin meshes, and the shoulder sleeves overlap the torso so the body reads as one connected character.
