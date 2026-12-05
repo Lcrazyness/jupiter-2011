@@ -1,22 +1,28 @@
 # IShowSpeed character
 
-This is a self-contained playable character. The shared player controller and camera never import code from this folder; the game loads the character through `index.js`.
+This character is a self-contained low-poly 3D model. The shared player controller and camera load it through `index.js`.
 
-## Folder layout
+## Character files
 
-- `model/build-model.js` — assembles individual 3D mesh pieces.
-- `materials/index.js` — defines the character's low-poly materials.
-- `textures/create-textures.js` — builds the shirt, pants, and shoe texture maps at runtime.
-- `rig/create-rig.js` — creates the character's named bone hierarchy.
-- `animations/controller.js` — idle, walk, sprint, and jump pose controller.
+- `model/build-model.js` — rounded, individually assembled body meshes and face.
+- `materials/index.js` — assigns the matching material to every body-part group.
+- `textures/create-textures.js` — generates skin, hair, shirt, sleeve, pants, and shoe texture maps.
+- `rig/create-rig.js` — named bone hierarchy for head, torso, arms, hands, legs, and feet.
+- `animations/controller.js` — idle, walk, sprint, and jump poses.
 - `index.js` — public entry point used by the game.
 
-## Character design
+## Modeling and texture layout
 
-The model is made from separate head, dreadlock, torso, upper/lower arm, hand, upper/lower leg, and shoe meshes. The face is oriented toward local +Z. The hair is black with dense, mostly straight freeform dreadlocks coming from the crown and falling forward over the forehead, with a short faded side cut. The face has small natural eyes, no beard, a very faint mustache, and a neutral mouth at idle.
+The head uses a short egg-shaped profile rather than a tall sphere. The torso is a custom rounded ring mesh with UVs, wider at the chest and tapering toward the waist. Arms and legs use rounded capsule meshes, with separate palms, fingers, and shoes.
 
-The clothing textures are currently generated procedurally in the browser so the character works without external downloads. The texture folder is where final hand-painted maps/UV atlases can replace them later.
+Textures are assigned by body part:
+- Skin texture: head, neck, ears, arms, and hands.
+- Hair texture: scalp, individual dreadlocks, and eyebrows.
+- Shirt texture: torso.
+- Plain shirt fabric: sleeves.
+- Pants texture: hips, thighs, and lower legs.
+- Shoe texture: shoe uppers, with a separate sole material.
 
-## Adding another character
+The face is oriented toward local +Z. Hair remains black, with dense mostly straight freeform dreadlocks falling forward over the forehead and a short fade on the sides. The face has small eyes, no beard, a faint mustache, and a neutral idle mouth.
 
-Create another sibling folder under `characters/` with the same public `index.js` contract: export a function returning `{ group, animate }`. Keep its mesh, materials, rig, textures, and animation controller in that character's own folder.
+The current texture maps are generated in the browser to keep the prototype self-contained. They can later be replaced by hand-painted UV texture images without changing the player controls or rig contract.
