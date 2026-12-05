@@ -189,6 +189,15 @@ function buildShoe(THREE, ankle, mats, isLeft) {
     [0.119, 0.064, 0.198]
   );
 
+  addMesh(
+    THREE,
+    ankle,
+    new THREE.SphereGeometry(1, 18, 12),
+    mats.shoeUpperBase,
+    [0, -0.012, 0.078],
+    [0.112, 0.077, 0.190]
+  ).name = isLeft ? "Left_Shoe_Upper_Base" : "Right_Shoe_Upper_Base";
+
   const upper = addMesh(
     THREE,
     ankle,
@@ -249,6 +258,17 @@ export function buildIShowSpeedModel(THREE, renderer) {
     const sleeve = isLeft ? mats.sleeveLeft : mats.sleeveRight;
     const arm = isLeft ? mats.armLeft : mats.armRight;
 
+    // Solid underlays keep the complete 3D sleeve and arm volume visible
+    // anywhere the atlas image has transparent pixels. The mapped shell sits
+    // just outside the underlay so the texture reads as wrapped fabric/skin.
+    addMesh(
+      THREE,
+      shoulder,
+      new THREE.CapsuleGeometry(0.084, 0.173, 5, 12),
+      mats.shirtBase,
+      [0, -0.14, 0]
+    ).name = isLeft ? "Left_Shirt_Sleeve_Base" : "Right_Shirt_Sleeve_Base";
+
     addMesh(
       THREE,
       shoulder,
@@ -256,6 +276,14 @@ export function buildIShowSpeedModel(THREE, renderer) {
       sleeve,
       [0, -0.14, 0]
     ).name = isLeft ? "Original_Left_Shirt_Sleeve" : "Original_Right_Shirt_Sleeve";
+
+    addMesh(
+      THREE,
+      elbow,
+      new THREE.CapsuleGeometry(0.063, 0.203, 5, 12),
+      mats.skinBase,
+      [0, -0.145, 0]
+    ).name = isLeft ? "Left_Arm_Base_Underlay" : "Right_Arm_Base_Underlay";
 
     addMesh(
       THREE,
