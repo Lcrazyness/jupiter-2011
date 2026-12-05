@@ -1,28 +1,22 @@
 # IShowSpeed character
 
-This character is a self-contained low-poly 3D model. The shared player controller and camera load it through `index.js`.
+The game character uses the user's uploaded texture sheet as actual image maps. The source is stored at `textures/maps/speed-atlas.webp`; the face is split vertically into two independent images, `head-left.webp` and `head-right.webp`.
 
 ## Character files
 
-- `model/build-model.js` — rounded, individually assembled body meshes and face.
-- `materials/index.js` — assigns the matching material to every body-part group.
-- `textures/create-textures.js` — generates skin, hair, shirt, sleeve, pants, and shoe texture maps.
-- `rig/create-rig.js` — named bone hierarchy for head, torso, arms, hands, legs, and feet.
+- `model/build-model.js` — separate 3D head, torso, sleeves, arms, hands, legs, and shoes.
+- `materials/index.js` — loads supplied image maps and creates per-region materials.
+- `textures/maps/` — source atlas and split left/right face textures.
+- `textures/texture-regions.js` — original atlas crop coordinates.
+- `rig/create-rig.js` — named character bone hierarchy.
 - `animations/controller.js` — idle, walk, sprint, and jump poses.
-- `index.js` — public entry point used by the game.
+- `index.js` — public entry point.
 
-## Modeling and texture layout
+## Texture mapping
 
-The head uses a short egg-shaped profile rather than a tall sphere. The torso is a custom rounded ring mesh with UVs, wider at the chest and tapering toward the waist. Arms and legs use rounded capsule meshes, with separate palms, fingers, and shoes.
+- Left and right halves of the uploaded face are wrapped onto separate front-left and front-right head shells. The eyes, nose, lips, ears, and front hair visible on the face come from the supplied images, not geometric substitutes.
+- Shirt front and back use different torso shells.
+- Sleeve panels, arm skin strips, and both hands each use their own source regions.
+- Pants waistband, individual front/back trouser panels, shoe sides, shoe tops, and heels each have mapped materials.
 
-Textures are assigned by body part:
-- Skin texture: head, neck, ears, arms, and hands.
-- Hair texture: scalp, individual dreadlocks, and eyebrows; fade texture: closely cropped side hair.
-- Shirt texture: torso.
-- Plain shirt fabric: sleeves.
-- Pants texture: hips, thighs, and lower legs.
-- Shoe texture: shoe uppers, with a separate sole material.
-
-The face is oriented toward local +Z. Hair remains black, with dense mostly straight freeform dreadlocks falling forward over the forehead and a short fade on the sides. The face has small eyes, no beard, a faint mustache, and a neutral idle mouth.
-
-The current texture maps are generated in the browser to keep the prototype self-contained. They can later be replaced by hand-painted UV texture images without changing the player controls or rig contract.
+The head uses a short egg-shaped low-poly mesh. The torso and limbs use rounded profiles and are separate for animation. Black, mostly straight freeform dreadlocks are modeled over the head-wrap hair silhouette while keeping the face visible.
