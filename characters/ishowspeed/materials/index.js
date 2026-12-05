@@ -24,8 +24,8 @@ export function createCharacterMaterials(THREE, renderer) {
       flatShading: true
     }),
     fade: new THREE.MeshStandardMaterial({
-      map: textures.hair,
-      color: 0x5d514c,
+      map: textures.fade,
+      color: 0xffffff,
       roughness: 1,
       flatShading: true
     }),
