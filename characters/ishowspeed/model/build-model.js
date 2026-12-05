@@ -299,10 +299,10 @@ export function buildIShowSpeedModel(THREE, renderer) {
   addMesh(
     THREE,
     bones.chest,
-    new THREE.TorusGeometry(0.205, 0.012, 5, 14),
+    new THREE.CylinderGeometry(0.19, 0.19, 0.018, 16),
     mats.shirtTrim,
     [0, -0.275, 0],
-    [1, 0.72, 0.78]
+    [1, 1, 0.76]
   );
 
   addMesh(
