@@ -4,9 +4,11 @@ import { createCharacterRig } from "../rig/create-rig.js";
 const FRONT_START = -Math.PI / 2;
 const BACK_START = Math.PI / 2;
 const HALF_TURN = Math.PI;
-const LEFT_HEAD_START = Math.PI / 2;
-const RIGHT_HEAD_START = Math.PI * 1.5;
-const HEAD_HEMISPHERE_LENGTH = Math.PI;
+const LEFT_FACE_START = -Math.PI / 2;
+const RIGHT_FACE_START = 0;
+const FRONT_FACE_ARC = Math.PI / 2;
+const REAR_SCALP_START = Math.PI / 2;
+const REAR_SCALP_ARC = Math.PI;
 
 function addMesh(THREE, parent, geometry, material, position = [0, 0, 0], scale = [1, 1, 1]) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -46,86 +48,50 @@ function createHeadProfile() {
   ]);
 }
 
-function addDreadlock(THREE, parent, start, control, end, radius, material, name) {
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(...start),
-    new THREE.Vector3(...control),
-    new THREE.Vector3(...end)
-  ]);
-  const geometry = new THREE.TubeGeometry(curve, 8, radius, 6, false);
-  const lock = addMesh(THREE, parent, geometry, material);
-  lock.name = name;
-  addMesh(THREE, parent, new THREE.SphereGeometry(radius * 0.82, 6, 5), material, end);
-}
-
-function buildHair(THREE, head, mats) {
-  // The supplied left/right head wraps contain the actual front and side hair.
-  // Only the posterior scalp is built separately so the face texture never
-  // has to be stretched across the back of the skull.
-  const rearProfile = roundedProfile([
-    [0.135, -0.210],
-    [0.170, -0.180],
-    [0.205, -0.120],
-    [0.226, -0.040],
-    [0.232, 0.040],
-    [0.228, 0.120],
-    [0.205, 0.190],
-    [0.150, 0.245],
-    [0.080, 0.278],
-    [0.0, 0.288]
-  ]);
-
-  const rearHair = addMesh(
+function buildHair(THREE, head, mats, profile) {
+  // The rear scalp is now a real texture mapped onto the back hemisphere.
+  // It meets the two face halves at the sides, instead of sitting over one
+  // side of the head like the old black half-cap.
+  const rearScalp = addMesh(
     THREE,
     head,
-    latheSector(THREE, rearProfile, 0, Math.PI, 36, 0.86),
-    mats.dreadlocks
+    latheSector(THREE, profile, REAR_SCALP_START, REAR_SCALP_ARC, 48, 0.872),
+    mats.rearScalp,
+    [0, 0, 0],
+    [1.005, 1.005, 1.005]
   );
-  rearHair.name = "Separate_Rear_Scalp_Hair";
-
-  // The low fade sits at the sideburn/temple area, below the main locks.
-  for (const side of [-1, 1]) {
-    const fade = addMesh(
-      THREE,
-      head,
-      new THREE.SphereGeometry(0.165, 14, 8),
-      mats.fade,
-      [side * 0.194, 0.005, -0.006],
-      [0.145, 0.50, 0.82]
-    );
-    fade.name = side < 0 ? "Left_Close_Fade" : "Right_Close_Fade";
-  }
+  rearScalp.name = "Textured_Back_Of_Head";
 }
 
 function buildHead(THREE, head, mats) {
   const profile = createHeadProfile();
   const base = latheSector(THREE, profile, 0, Math.PI * 2, 48, 0.86);
   const headMesh = addMesh(THREE, head, base, mats.skinBase);
-  headMesh.name = "Complete_Egg_Shaped_Head_Base";
+  headMesh.name = "Complete_Head_Base";
 
-  // Each split image wraps one full side hemisphere: front centreline,
-  // around the ear/side, and all the way to the rear centreline.
+  // The two face crops now meet at the front centreline. Each occupies one
+  // front quarter of the head; neither image is stretched over the back.
   const leftWrap = addMesh(
     THREE,
     head,
-    latheSector(THREE, profile, LEFT_HEAD_START, HEAD_HEMISPHERE_LENGTH, 48, 0.868),
+    latheSector(THREE, profile, LEFT_FACE_START, FRONT_FACE_ARC, 48, 0.868),
     mats.faceLeft,
     [0, 0, 0],
     [1.004, 1.004, 1.004]
   );
-  leftWrap.name = "Original_Face_Texture_Wrap_Left_Half_Head";
+  leftWrap.name = "Front_Left_Face_Texture";
 
   const rightWrap = addMesh(
     THREE,
     head,
-    latheSector(THREE, profile, RIGHT_HEAD_START, HEAD_HEMISPHERE_LENGTH, 48, 0.868),
+    latheSector(THREE, profile, RIGHT_FACE_START, FRONT_FACE_ARC, 48, 0.868),
     mats.faceRight,
     [0, 0, 0],
     [1.004, 1.004, 1.004]
   );
-  rightWrap.name = "Original_Face_Texture_Wrap_Right_Half_Head";
+  rightWrap.name = "Front_Right_Face_Texture";
 
-  buildHair(THREE, head, mats);
+  buildHair(THREE, head, mats, profile);
 }
 
 function torsoProfile() {
@@ -172,13 +138,13 @@ function addFrontBackLathe(THREE, parent, profile, frontMaterial, backMaterial, 
   const front = addMesh(
     THREE,
     parent,
-    latheSector(THREE, profile, FRONT_START, HALF_TURN, 22, depthScale),
+    latheSector(THREE, profile, FRONT_START, HALF_TURN, 32, depthScale),
     frontMaterial
   );
   const back = addMesh(
     THREE,
     parent,
-    latheSector(THREE, profile, BACK_START, HALF_TURN, 22, depthScale),
+    latheSector(THREE, profile, BACK_START, HALF_TURN, 32, depthScale),
     backMaterial
   );
   front.position.y = localY;
@@ -270,9 +236,9 @@ export function buildIShowSpeedModel(THREE, renderer) {
   addMesh(
     THREE,
     bones.neck,
-    new THREE.CapsuleGeometry(0.066, 0.105, 4, 10),
+    new THREE.CapsuleGeometry(0.058, 0.27, 5, 12),
     mats.skinBase,
-    [0, -0.045, 0]
+    [0, 0, 0]
   ).name = "Neck";
 
   for (let i = 0; i < 2; i += 1) {
@@ -344,7 +310,11 @@ export function buildIShowSpeedModel(THREE, renderer) {
     buildShoe(THREE, ankle, mats, isLeft);
   }
 
-  buildHead(THREE, bones.head, mats);
+  const headShape = new THREE.Group();
+  headShape.name = "Shorter_Head_Shape";
+  headShape.scale.set(1, 0.90, 1);
+  bones.head.add(headShape);
+  buildHead(THREE, headShape, mats);
 
   root.userData.bodyParts = {
     head: bones.head,
