@@ -1,6 +1,11 @@
 import { createCharacterMaterials } from "../materials/index.js";
 import { createCharacterRig } from "../rig/create-rig.js";
 
+const FRONT_START = -Math.PI / 2;
+const BACK_START = Math.PI / 2;
+const HALF_TURN = Math.PI;
+const FACE_HALF = Math.PI / 2;
+
 function addMesh(THREE, parent, geometry, material, position = [0, 0, 0], scale = [1, 1, 1]) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(position[0], position[1], position[2]);
@@ -11,354 +16,380 @@ function addMesh(THREE, parent, geometry, material, position = [0, 0, 0], scale 
   return mesh;
 }
 
-function createRoundedTorsoGeometry(THREE) {
-  const profile = [
-    { y: -0.30, x: 0.175, z: 0.13 },
-    { y: -0.25, x: 0.205, z: 0.145 },
-    { y: -0.14, x: 0.215, z: 0.155 },
-    { y: -0.02, x: 0.24, z: 0.17 },
-    { y: 0.11, x: 0.275, z: 0.18 },
-    { y: 0.21, x: 0.265, z: 0.17 },
-    { y: 0.28, x: 0.22, z: 0.145 }
-  ];
-  const segments = 16;
-  const positions = [];
-  const uvs = [];
-  const indices = [];
-
-  profile.forEach((ring, row) => {
-    for (let segment = 0; segment <= segments; segment += 1) {
-      const u = segment / segments;
-      const angle = u * Math.PI * 2 - Math.PI / 2;
-      positions.push(
-        Math.cos(angle) * ring.x,
-        ring.y,
-        Math.sin(angle) * ring.z
-      );
-      uvs.push(u, row / (profile.length - 1));
-    }
-  });
-
-  for (let row = 0; row < profile.length - 1; row += 1) {
-    for (let segment = 0; segment < segments; segment += 1) {
-      const a = row * (segments + 1) + segment;
-      const b = a + segments + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setIndex(indices);
+function latheSector(THREE, profile, start, length, segments = 28, depthScale = 0.86) {
+  const points = profile.map(([radius, y]) => new THREE.Vector2(radius, y));
+  const geometry = new THREE.LatheGeometry(points, segments, start, length);
+  geometry.scale(1, 1, depthScale);
   geometry.computeVertexNormals();
   return geometry;
 }
 
-function createEggHeadGeometry(THREE) {
-  const profile = [
-    new THREE.Vector2(0.00, -0.245),
-    new THREE.Vector2(0.105, -0.238),
-    new THREE.Vector2(0.165, -0.195),
-    new THREE.Vector2(0.205, -0.12),
-    new THREE.Vector2(0.224, -0.025),
-    new THREE.Vector2(0.222, 0.075),
-    new THREE.Vector2(0.198, 0.16),
-    new THREE.Vector2(0.145, 0.218),
-    new THREE.Vector2(0.075, 0.244),
-    new THREE.Vector2(0.00, 0.247)
-  ];
-  const geometry = new THREE.LatheGeometry(profile, 14);
-  geometry.scale(1, 1, 0.91);
-  return geometry;
+function roundedProfile(rows) {
+  return rows.map(([radius, y]) => [radius, y]);
 }
 
-function addDreadlock(THREE, parent, start, end, radius, material, bend = 0) {
-  const a = new THREE.Vector3(...start);
-  const c = new THREE.Vector3(...end);
-  const mid = a.clone().lerp(c, 0.52);
-  mid.x += bend;
-  mid.z += bend * 0.22;
-  const curve = new THREE.CatmullRomCurve3([a, mid, c]);
-  const lock = new THREE.Mesh(new THREE.TubeGeometry(curve, 7, radius, 6, false), material);
-  lock.castShadow = true;
-  lock.receiveShadow = true;
-  parent.add(lock);
-  addMesh(THREE, parent, new THREE.SphereGeometry(radius * 0.78, 6, 5), material, end);
+function createHeadProfile() {
+  return roundedProfile([
+    [0.038, -0.286],
+    [0.095, -0.274],
+    [0.151, -0.225],
+    [0.192, -0.151],
+    [0.216, -0.060],
+    [0.222, 0.035],
+    [0.210, 0.126],
+    [0.170, 0.203],
+    [0.112, 0.252],
+    [0.055, 0.271],
+    [0.0, 0.274]
+  ]);
+}
+
+function addDreadlock(THREE, parent, start, control, end, radius, material, name) {
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(...start),
+    new THREE.Vector3(...control),
+    new THREE.Vector3(...end)
+  ]);
+  const geometry = new THREE.TubeGeometry(curve, 8, radius, 6, false);
+  const lock = addMesh(THREE, parent, geometry, material);
+  lock.name = name;
+  addMesh(THREE, parent, new THREE.SphereGeometry(radius * 0.82, 6, 5), material, end);
 }
 
 function buildHair(THREE, head, mats) {
-  addMesh(
+  const cap = addMesh(
     THREE,
     head,
-    new THREE.SphereGeometry(0.238, 12, 8),
-    mats.hair,
-    [0, 0.188, -0.008],
-    [1.0, 0.46, 0.91]
+    new THREE.SphereGeometry(0.226, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    mats.scalp,
+    [0, 0.11, -0.004],
+    [1.0, 0.88, 0.94]
   );
+  cap.name = "Black_Dreadlock_Cap";
 
   for (const side of [-1, 1]) {
-    addMesh(
+    const fade = addMesh(
       THREE,
       head,
-      new THREE.SphereGeometry(0.18, 9, 6),
+      new THREE.SphereGeometry(0.174, 12, 8),
       mats.fade,
-      [side * 0.205, 0.005, -0.005],
-      [0.19, 0.61, 0.88]
+      [side * 0.195, 0.01, -0.005],
+      [0.15, 0.55, 0.80]
     );
+    fade.name = side < 0 ? "Left_Short_Fade" : "Right_Short_Fade";
   }
 
-  // Dense straight freeform locs begin at the crown and fall across the front hairline.
-  const columns = 10;
-  for (let row = 0; row < 4; row += 1) {
+  const columns = 13;
+  for (let row = 0; row < 3; row += 1) {
     for (let col = 0; col < columns; col += 1) {
-      const x = -0.19 + col * 0.042 + (row % 2 ? 0.008 : 0);
-      const startZ = -0.075 + row * 0.07;
-      const endZ = 0.14 + row * 0.033;
-      const endY = 0.09 - row * 0.018 - ((col + row) % 3) * 0.006;
-      const bend = (col % 2 ? 1 : -1) * 0.0035;
+      const x = -0.176 + col * 0.0293;
+      const z = -0.060 + row * 0.070;
+      const length = 0.205 + ((col + row * 2) % 4) * 0.015;
+      const endY = 0.125 - length;
+      const endZ = 0.155 + row * 0.009;
       addDreadlock(
         THREE,
         head,
-        [x * 0.83, 0.228 - row * 0.004, startZ],
-        [x * 1.03 + bend, endY, endZ],
-        0.0185 + ((row + col) % 3) * 0.001,
-        mats.hair,
-        bend
+        [x * 0.82, 0.237 - row * 0.005, z],
+        [x * 0.95, endY + 0.052, z + 0.105],
+        [x * 1.02, endY, endZ],
+        0.0105 + ((col + row) % 3) * 0.001,
+        mats.dreadlocks,
+        "Front_Freeform_Dreadlock"
       );
     }
   }
 
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
+      const x = side * (0.15 + i * 0.009);
       addDreadlock(
         THREE,
         head,
-        [side * (0.16 + i * 0.006), 0.18 - i * 0.007, 0.025 - i * 0.025],
-        [side * (0.19 + i * 0.004), -0.04 + (i % 2) * 0.015, 0.105 - i * 0.027],
-        0.0185,
-        mats.hair,
-        side * 0.003
+        [x, 0.16 - i * 0.01, -0.015 - i * 0.024],
+        [x * 1.07, 0.035 - i * 0.004, 0.055],
+        [side * (0.205 + i * 0.002), -0.07 + (i % 2) * 0.015, 0.03],
+        0.010,
+        mats.dreadlocks,
+        side < 0 ? "Left_Side_Dreadlock" : "Right_Side_Dreadlock"
       );
     }
-  }
-
-  for (let i = 0; i < 8; i += 1) {
-    const x = -0.165 + i * 0.047;
-    addDreadlock(
-      THREE,
-      head,
-      [x, 0.205, -0.075],
-      [x * 1.03, 0.025 + (i % 3) * 0.01, -0.195],
-      0.018,
-      mats.hair
-    );
   }
 }
 
 function buildHead(THREE, head, mats) {
-  addMesh(THREE, head, createEggHeadGeometry(THREE), mats.skin);
+  const profile = createHeadProfile();
+  const base = latheSector(THREE, profile, 0, Math.PI * 2, 36, 0.86);
+  const headMesh = addMesh(THREE, head, base, mats.skinBase);
+  headMesh.name = "Short_Egg_Head_Base";
 
-  for (const side of [-1, 1]) {
-    addMesh(
-      THREE,
-      head,
-      new THREE.SphereGeometry(0.047, 8, 6),
-      mats.skinLight,
-      [side * 0.213, -0.012, 0.006],
-      [0.52, 0.77, 0.66]
-    );
-    addMesh(
-      THREE,
-      head,
-      new THREE.SphereGeometry(0.026, 8, 6),
-      mats.eyeWhite,
-      [side * 0.085, 0.032, 0.199],
-      [1, 0.72, 0.42]
-    );
-    addMesh(
-      THREE,
-      head,
-      new THREE.SphereGeometry(0.010, 7, 5),
-      mats.eyeDark,
-      [side * 0.085, 0.031, 0.211],
-      [0.9, 0.95, 0.5]
-    );
-    addMesh(
-      THREE,
-      head,
-      new THREE.BoxGeometry(0.062, 0.009, 0.008),
-      mats.hair,
-      [side * 0.085, 0.072, 0.201]
-    );
-  }
+  const leftWrap = addMesh(
+    THREE,
+    head,
+    latheSector(THREE, profile, FRONT_START, FACE_HALF, 30, 0.864),
+    mats.faceLeft,
+    [0, 0, 0],
+    [1.003, 1.003, 1.003]
+  );
+  leftWrap.name = "Original_Face_Texture_Wrap_Left";
 
-  addMesh(
+  const rightWrap = addMesh(
     THREE,
     head,
-    new THREE.SphereGeometry(0.027, 8, 6),
-    mats.skinLight,
-    [0, -0.022, 0.225],
-    [0.72, 0.82, 0.8]
+    latheSector(THREE, profile, 0, FACE_HALF, 30, 0.864),
+    mats.faceRight,
+    [0, 0, 0],
+    [1.003, 1.003, 1.003]
   );
-
-  // No beard or jaw stubble. Only a faint, nearly transparent mustache.
-  addMesh(
-    THREE,
-    head,
-    new THREE.SphereGeometry(0.018, 7, 5),
-    mats.mustache,
-    [-0.021, -0.079, 0.211],
-    [1.35, 0.42, 0.26]
-  );
-  addMesh(
-    THREE,
-    head,
-    new THREE.SphereGeometry(0.018, 7, 5),
-    mats.mustache,
-    [0.021, -0.079, 0.211],
-    [1.35, 0.42, 0.26]
-  );
-  addMesh(
-    THREE,
-    head,
-    new THREE.BoxGeometry(0.052, 0.006, 0.007),
-    mats.mouth,
-    [0, -0.132, 0.206]
-  );
+  rightWrap.name = "Original_Face_Texture_Wrap_Right";
 
   buildHair(THREE, head, mats);
 }
 
-function buildHands(THREE, wrist, mats, side) {
+function torsoProfile() {
+  return roundedProfile([
+    [0.166, -0.305],
+    [0.192, -0.282],
+    [0.210, -0.205],
+    [0.224, -0.085],
+    [0.252, 0.045],
+    [0.276, 0.165],
+    [0.266, 0.235],
+    [0.222, 0.286],
+    [0.142, 0.315]
+  ]);
+}
+
+function pelvisProfile() {
+  return roundedProfile([
+    [0.080, -0.120],
+    [0.145, -0.112],
+    [0.185, -0.074],
+    [0.202, 0.000],
+    [0.184, 0.075],
+    [0.130, 0.104],
+    [0.055, 0.110]
+  ]);
+}
+
+function legProfile(halfLength, topRadius, bottomRadius) {
+  return roundedProfile([
+    [bottomRadius * 0.72, -halfLength],
+    [bottomRadius, -halfLength + 0.035],
+    [bottomRadius * 1.08, -halfLength + 0.11],
+    [topRadius * 0.98, halfLength - 0.10],
+    [topRadius, halfLength - 0.03],
+    [topRadius * 0.70, halfLength]
+  ]);
+}
+
+function addFrontBackLathe(THREE, parent, profile, frontMaterial, backMaterial, depthScale = 0.84) {
   addMesh(
     THREE,
-    wrist,
-    new THREE.SphereGeometry(0.067, 9, 7),
-    mats.skin,
-    [0, -0.035, 0.012],
-    [0.83, 0.94, 0.62]
+    parent,
+    latheSector(THREE, profile, FRONT_START, HALF_TURN, 22, depthScale),
+    frontMaterial
   );
-
-  for (let finger = 0; finger < 4; finger += 1) {
-    const x = (finger - 1.5) * 0.025;
-    addMesh(
-      THREE,
-      wrist,
-      new THREE.CapsuleGeometry(0.0105, 0.045, 3, 6),
-      mats.skin,
-      [x, -0.105, 0.022],
-      [1, 1, 0.85]
-    );
-  }
-
   addMesh(
     THREE,
-    wrist,
-    new THREE.CapsuleGeometry(0.011, 0.043, 3, 6),
-    mats.skin,
-    [side * 0.057, -0.062, 0.026],
-    [1, 1, 0.9]
+    parent,
+    latheSector(THREE, profile, BACK_START, HALF_TURN, 22, depthScale),
+    backMaterial
   );
 }
 
-function buildShoes(THREE, ankle, mats) {
+function buildHand(THREE, wrist, mats, isLeft) {
+  const skin = isLeft ? mats.armLeft : mats.armRight;
+  const handMap = isLeft ? mats.handLeft : mats.handRight;
+
+  addMesh(
+    THREE,
+    wrist,
+    new THREE.SphereGeometry(1, 12, 9),
+    skin,
+    [0, -0.040, 0.012],
+    [0.067, 0.084, 0.035]
+  ).name = isLeft ? "Left_Palm_Base" : "Right_Palm_Base";
+
+  const palm = addMesh(
+    THREE,
+    wrist,
+    new THREE.PlaneGeometry(0.112, 0.139),
+    handMap,
+    [0, -0.041, 0.048]
+  );
+  palm.name = isLeft ? "Original_Left_Hand_Texture" : "Original_Right_Hand_Texture";
+
+  for (let finger = 0; finger < 4; finger += 1) {
+    const x = (finger - 1.5) * 0.026;
+    const fingerLength = finger === 1 || finger === 2 ? 0.068 : 0.056;
+    const joint = addMesh(
+      THREE,
+      wrist,
+      new THREE.CapsuleGeometry(0.0095, fingerLength, 3, 7),
+      skin,
+      [x, -0.112 - fingerLength * 0.18, 0.018]
+    );
+    joint.rotation.z = (finger - 1.5) * 0.08;
+  }
+
+  const thumb = addMesh(
+    THREE,
+    wrist,
+    new THREE.CapsuleGeometry(0.011, 0.052, 3, 7),
+    skin,
+    [isLeft ? -0.071 : 0.071, -0.062, 0.014]
+  );
+  thumb.rotation.z = isLeft ? -0.76 : 0.76;
+}
+
+function buildShoe(THREE, ankle, mats, isLeft) {
+  const sideMaterial = isLeft ? mats.shoeSideLeft : mats.shoeSideRight;
+
   addMesh(
     THREE,
     ankle,
-    new THREE.SphereGeometry(0.115, 10, 7),
+    new THREE.SphereGeometry(1, 16, 11),
     mats.shoeSole,
-    [0, -0.06, 0.085],
-    [0.98, 0.48, 1.55]
+    [0, -0.055, 0.080],
+    [0.112, 0.058, 0.190]
   );
+
+  const upper = addMesh(
+    THREE,
+    ankle,
+    new THREE.SphereGeometry(1, 18, 12),
+    mats.shoeTop,
+    [0, -0.012, 0.078],
+    [0.108, 0.073, 0.184]
+  );
+  upper.name = isLeft ? "Left_Textured_Sneaker" : "Right_Textured_Sneaker";
+
+  const sidePatch = addMesh(
+    THREE,
+    ankle,
+    new THREE.PlaneGeometry(0.145, 0.082),
+    sideMaterial,
+    [isLeft ? -0.105 : 0.105, -0.018, 0.076]
+  );
+  sidePatch.rotation.y = isLeft ? -Math.PI / 2 : Math.PI / 2;
+
   addMesh(
     THREE,
     ankle,
-    new THREE.SphereGeometry(0.109, 10, 7),
-    mats.shoes,
-    [0, -0.012, 0.078],
-    [0.96, 0.72, 1.48]
-  );
+    new THREE.PlaneGeometry(0.085, 0.045),
+    mats.shoeHeel,
+    [0, 0.012, -0.096]
+  ).name = isLeft ? "Left_Shoe_Heel_Texture" : "Right_Shoe_Heel_Texture";
 }
 
 export function buildIShowSpeedModel(THREE, renderer) {
   const mats = createCharacterMaterials(THREE, renderer);
   const { root, bones } = createCharacterRig(THREE);
   root.name = "IShowSpeed_3D_Character";
+  root.userData.characterId = "ishowspeed";
+  root.userData.rigType = "SeparatePartLowPoly";
 
-  // Rounded, tapered torso: wider at the chest and narrower at the waist.
-  addMesh(THREE, bones.chest, createRoundedTorsoGeometry(THREE), mats.shirt);
-  addMesh(
+  addFrontBackLathe(
     THREE,
     bones.chest,
-    new THREE.SphereGeometry(0.205, 10, 7),
-    mats.pants,
-    [0, -0.315, 0],
-    [1.02, 0.48, 0.76]
-  );
-  addMesh(
-    THREE,
-    bones.chest,
-    new THREE.CylinderGeometry(0.19, 0.19, 0.018, 16),
-    mats.shirtTrim,
-    [0, -0.275, 0],
-    [1, 1, 0.76]
+    torsoProfile(),
+    mats.shirtFront,
+    mats.shirtBack,
+    0.78
   );
 
   addMesh(
     THREE,
     bones.neck,
-    new THREE.CapsuleGeometry(0.066, 0.075, 4, 8),
-    mats.skin,
-    [0, -0.035, 0]
-  );
+    new THREE.CapsuleGeometry(0.066, 0.105, 4, 10),
+    mats.skinBase,
+    [0, -0.045, 0]
+  ).name = "Neck";
 
   for (let i = 0; i < 2; i += 1) {
-    const side = i === 0 ? -1 : 1;
+    const isLeft = i === 0;
     const shoulder = bones.shoulders[i];
     const elbow = bones.elbows[i];
     const wrist = bones.wrists[i];
+    const sleeve = isLeft ? mats.sleeveLeft : mats.sleeveRight;
+    const arm = isLeft ? mats.armLeft : mats.armRight;
 
-    // Rounded sleeves, tapered forearms, and individually modeled hands.
     addMesh(
       THREE,
       shoulder,
-      new THREE.CapsuleGeometry(0.082, 0.16, 4, 8),
-      mats.shirtFabric,
+      new THREE.CapsuleGeometry(0.078, 0.155, 4, 10),
+      sleeve,
       [0, -0.13, 0]
-    );
+    ).name = isLeft ? "Original_Left_Shirt_Sleeve" : "Original_Right_Shirt_Sleeve";
+
     addMesh(
       THREE,
       elbow,
-      new THREE.CapsuleGeometry(0.061, 0.19, 4, 8),
-      mats.skin,
-      [0, -0.14, 0]
-    );
-    buildHands(THREE, wrist, mats, side);
+      new THREE.CapsuleGeometry(0.060, 0.195, 4, 10),
+      arm,
+      [0, -0.13, 0]
+    ).name = isLeft ? "Original_Left_Arm_Skin" : "Original_Right_Arm_Skin";
+
+    buildHand(THREE, wrist, mats, isLeft);
   }
 
+  addFrontBackLathe(
+    THREE,
+    bones.hips,
+    pelvisProfile(),
+    mats.pantsWaistFront,
+    mats.pantsWaistBack,
+    0.82
+  );
+
   for (let i = 0; i < 2; i += 1) {
+    const isLeft = i === 0;
     const thigh = bones.thighs[i];
     const knee = bones.knees[i];
     const ankle = bones.ankles[i];
+    const front = isLeft ? mats.pantsFrontLeft : mats.pantsFrontRight;
+    const back = isLeft ? mats.pantsBackLeft : mats.pantsBackRight;
 
-    addMesh(
+    addFrontBackLathe(
       THREE,
       thigh,
-      new THREE.CapsuleGeometry(0.105, 0.16, 4, 8),
-      mats.pants,
-      [0, -0.17, 0]
+      legProfile(0.17, 0.100, 0.084),
+      front,
+      back,
+      0.90
     );
-    addMesh(
+    addFrontBackLathe(
       THREE,
       knee,
-      new THREE.CapsuleGeometry(0.082, 0.16, 4, 8),
-      mats.pants,
-      [0, -0.16, 0]
+      legProfile(0.16, 0.081, 0.068),
+      front,
+      back,
+      0.88
     );
-    buildShoes(THREE, ankle, mats);
+
+    buildShoe(THREE, ankle, mats, isLeft);
   }
 
   buildHead(THREE, bones.head, mats);
+
+  root.userData.bodyParts = {
+    head: bones.head,
+    torso: bones.chest,
+    leftUpperArm: bones.shoulders[0],
+    rightUpperArm: bones.shoulders[1],
+    leftForearm: bones.elbows[0],
+    rightForearm: bones.elbows[1],
+    leftHand: bones.wrists[0],
+    rightHand: bones.wrists[1],
+    leftThigh: bones.thighs[0],
+    rightThigh: bones.thighs[1],
+    leftShin: bones.knees[0],
+    rightShin: bones.knees[1],
+    leftFoot: bones.ankles[0],
+    rightFoot: bones.ankles[1]
+  };
+  root.userData.materials = mats;
+
   return { group: root, bones, materials: mats };
 }
