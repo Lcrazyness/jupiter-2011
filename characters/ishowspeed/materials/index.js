@@ -34,7 +34,7 @@ export function createCharacterMaterials(THREE, renderer) {
     return configureTexture(map);
   }
 
-  const fabric = { roughness: 0.94, metalness: 0, flatShading: true };
+  const fabric = { roughness: 0.94, metalness: 0, flatShading: false };
   const panel = { roughness: 0.92, metalness: 0, side: THREE.DoubleSide };
   const face = {
     color: 0xffffff,
@@ -57,10 +57,12 @@ export function createCharacterMaterials(THREE, renderer) {
     }),
     faceLeft: new THREE.MeshStandardMaterial({ map: imageMap(faceLeftUrl), ...face }),
     faceRight: new THREE.MeshStandardMaterial({ map: imageMap(faceRightUrl), ...face }),
-    scalp: new THREE.MeshStandardMaterial({
-      color: 0x080808,
+    hairCap: new THREE.MeshStandardMaterial({
+      map: atlasMap("hairCap"),
+      color: 0xffffff,
       roughness: 0.99,
-      flatShading: true
+      metalness: 0,
+      flatShading: false
     }),
     dreadlocks: new THREE.MeshStandardMaterial({
       color: 0x070707,
