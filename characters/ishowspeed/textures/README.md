@@ -1,5 +1,10 @@
-# Character textures
+# IShowSpeed source texture assets
 
-The current runtime texture generator creates separate fabric maps for the red shirt, dark pants, and light shoes. Materials and geometry UVs are wired up in the character model.
+The files under `maps/` are used by the active character model:
 
-Future hand-painted character atlases can be added here as image files and plugged into `materials/index.js`. Face, hair, and clothing remain independently editable.
+- `speed-atlas.webp` — downscaled source atlas for the shirt, sleeves, arms, hands, pants, and shoes.
+- `head-left.webp` — left half of the original face/head art.
+- `head-right.webp` — right half of the original face/head art.
+- `texture-regions.js` — crop coordinates into the atlas.
+
+The face is intentionally two separate image wraps on the front of the head. Do not replace those maps with procedural eye, nose, mouth, or skin geometry.
