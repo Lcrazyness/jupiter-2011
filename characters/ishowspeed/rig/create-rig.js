@@ -24,7 +24,7 @@ export function createCharacterRig(THREE) {
 
   const head = new THREE.Bone();
   head.name = "Head";
-  head.position.set(0, 0.26, 0);
+  head.position.set(0, 0.45, 0);
   neck.add(head);
 
   const shoulders = [];
