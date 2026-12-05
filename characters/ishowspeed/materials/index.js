@@ -33,6 +33,7 @@ export function createCharacterMaterials(THREE, renderer) {
     const map = loader.load(url);
     map.wrapS = THREE.ClampToEdgeWrapping;
     map.wrapT = THREE.ClampToEdgeWrapping;
+    map.flipY = true;
     return configureTexture(map);
   }
 
