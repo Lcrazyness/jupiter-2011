@@ -16,7 +16,7 @@ function addMesh(THREE, parent, geometry, material, position = [0, 0, 0], scale 
   return mesh;
 }
 
-function latheSector(THREE, profile, start, length, segments = 28, depthScale = 0.86) {
+function latheSector(THREE, profile, start, length, segments = 32, depthScale = 0.86) {
   const points = profile.map(([radius, y]) => new THREE.Vector2(radius, y));
   const geometry = new THREE.LatheGeometry(points, segments, start, length);
   geometry.scale(1, 1, depthScale);
@@ -57,63 +57,54 @@ function addDreadlock(THREE, parent, start, control, end, radius, material, name
 }
 
 function buildHair(THREE, head, mats) {
+  // The head-wrap already contains Speed's front hairline and forehead locs.
+  // This shallow, texture-mapped crown fills only the top/back of the scalp.
   const cap = addMesh(
     THREE,
     head,
-    new THREE.SphereGeometry(0.226, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
-    mats.scalp,
-    [0, 0.11, -0.004],
-    [1.0, 0.88, 0.94]
+    new THREE.SphereGeometry(
+      0.218,
+      24,
+      12,
+      0,
+      Math.PI * 2,
+      0,
+      Math.PI * 0.39
+    ),
+    mats.hairCap,
+    [0, 0.055, -0.010],
+    [1.015, 0.88, 0.94]
   );
-  cap.name = "Black_Dreadlock_Cap";
+  cap.name = "Original_Atlas_Hair_Crown";
+
+  // A small number of side locks add depth without laying a second fringe
+  // over the already-textured eyes and forehead.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i += 1) {
+      const x = side * (0.157 + i * 0.009);
+      addDreadlock(
+        THREE,
+        head,
+        [x * 0.95, 0.145 - i * 0.006, -0.025 - i * 0.025],
+        [x * 1.05, 0.025 - i * 0.008, 0.055],
+        [side * (0.195 + i * 0.003), -0.075 + (i % 2) * 0.012, 0.028],
+        0.0095,
+        mats.dreadlocks,
+        side < 0 ? "Left_Side_Freeform_Lock" : "Right_Side_Freeform_Lock"
+      );
+    }
+  }
 
   for (const side of [-1, 1]) {
     const fade = addMesh(
       THREE,
       head,
-      new THREE.SphereGeometry(0.174, 12, 8),
+      new THREE.SphereGeometry(0.165, 14, 8),
       mats.fade,
-      [side * 0.195, 0.01, -0.005],
-      [0.15, 0.55, 0.80]
+      [side * 0.194, 0.005, -0.006],
+      [0.145, 0.50, 0.82]
     );
-    fade.name = side < 0 ? "Left_Short_Fade" : "Right_Short_Fade";
-  }
-
-  const columns = 13;
-  for (let row = 0; row < 3; row += 1) {
-    for (let col = 0; col < columns; col += 1) {
-      const x = -0.176 + col * 0.0293;
-      const z = -0.060 + row * 0.070;
-      const length = 0.145 + ((col + row * 2) % 4) * 0.012;
-      const endY = 0.115 - length;
-      const endZ = 0.155 + row * 0.009;
-      addDreadlock(
-        THREE,
-        head,
-        [x * 0.82, 0.237 - row * 0.005, z],
-        [x * 0.95, endY + 0.052, z + 0.105],
-        [x * 1.02, endY, endZ],
-        0.0105 + ((col + row) % 3) * 0.001,
-        mats.dreadlocks,
-        "Front_Freeform_Dreadlock"
-      );
-    }
-  }
-
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 5; i += 1) {
-      const x = side * (0.15 + i * 0.009);
-      addDreadlock(
-        THREE,
-        head,
-        [x, 0.16 - i * 0.01, -0.015 - i * 0.024],
-        [x * 1.07, 0.035 - i * 0.004, 0.055],
-        [side * (0.205 + i * 0.002), -0.07 + (i % 2) * 0.015, 0.03],
-        0.010,
-        mats.dreadlocks,
-        side < 0 ? "Left_Side_Dreadlock" : "Right_Side_Dreadlock"
-      );
-    }
+    fade.name = side < 0 ? "Left_Close_Fade" : "Right_Close_Fade";
   }
 }
 
@@ -148,15 +139,18 @@ function buildHead(THREE, head, mats) {
 
 function torsoProfile() {
   return roundedProfile([
-    [0.166, -0.305],
-    [0.192, -0.282],
-    [0.210, -0.205],
-    [0.224, -0.085],
-    [0.252, 0.045],
-    [0.276, 0.165],
-    [0.266, 0.235],
-    [0.222, 0.286],
-    [0.142, 0.315]
+    [0.158, -0.335],
+    [0.181, -0.318],
+    [0.198, -0.285],
+    [0.207, -0.220],
+    [0.218, -0.125],
+    [0.235, -0.025],
+    [0.258, 0.090],
+    [0.282, 0.205],
+    [0.286, 0.255],
+    [0.260, 0.300],
+    [0.205, 0.333],
+    [0.128, 0.345]
   ]);
 }
 
@@ -254,7 +248,7 @@ function buildShoe(THREE, ankle, mats, isLeft) {
     new THREE.SphereGeometry(1, 16, 11),
     mats.shoeSole,
     [0, -0.055, 0.080],
-    [0.112, 0.058, 0.190]
+    [0.119, 0.064, 0.198]
   );
 
   const upper = addMesh(
@@ -263,7 +257,7 @@ function buildShoe(THREE, ankle, mats, isLeft) {
     new THREE.SphereGeometry(1, 18, 12),
     mats.shoeTop,
     [0, -0.012, 0.078],
-    [0.108, 0.073, 0.184]
+    [0.114, 0.079, 0.192]
   );
   upper.name = isLeft ? "Left_Textured_Sneaker" : "Right_Textured_Sneaker";
 
@@ -320,17 +314,17 @@ export function buildIShowSpeedModel(THREE, renderer) {
     addMesh(
       THREE,
       shoulder,
-      new THREE.CapsuleGeometry(0.078, 0.155, 4, 10),
+      new THREE.CapsuleGeometry(0.085, 0.175, 5, 12),
       sleeve,
-      [0, -0.13, 0]
+      [0, -0.14, 0]
     ).name = isLeft ? "Original_Left_Shirt_Sleeve" : "Original_Right_Shirt_Sleeve";
 
     addMesh(
       THREE,
       elbow,
-      new THREE.CapsuleGeometry(0.060, 0.195, 4, 10),
+      new THREE.CapsuleGeometry(0.064, 0.205, 5, 12),
       arm,
-      [0, -0.13, 0]
+      [0, -0.145, 0]
     ).name = isLeft ? "Original_Left_Arm_Skin" : "Original_Right_Arm_Skin";
 
     buildHand(THREE, wrist, mats, isLeft);
@@ -353,21 +347,25 @@ export function buildIShowSpeedModel(THREE, renderer) {
     const front = isLeft ? mats.pantsFrontLeft : mats.pantsFrontRight;
     const back = isLeft ? mats.pantsBackLeft : mats.pantsBackRight;
 
+    // Upper trousers start at the hip joint and run down to the knee.
+    // The local -0.17 offset is essential: without it the thigh floated
+    // around the hip bone and left a large gap above the shin.
     addFrontBackLathe(
       THREE,
       thigh,
-      legProfile(0.17, 0.100, 0.084),
+      legProfile(0.19, 0.125, 0.100),
       front,
       back,
-      0.90
+      0.93,
+      -0.19
     );
     addFrontBackLathe(
       THREE,
       knee,
-      legProfile(0.16, 0.081, 0.068),
+      legProfile(0.16, 0.091, 0.074),
       front,
       back,
-      0.88,
+      0.90,
       -0.16
     );
 
