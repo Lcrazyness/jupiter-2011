@@ -74,10 +74,34 @@ export function createCharacterMaterials(THREE, renderer) {
     }),
     shirtFront: new THREE.MeshStandardMaterial({ map: atlasMap("shirtFront"), ...fabric }),
     shirtBack: new THREE.MeshStandardMaterial({ map: atlasMap("shirtBack"), ...fabric }),
-    sleeveLeft: new THREE.MeshStandardMaterial({ map: atlasMap("sleeveLeft"), ...fabric }),
-    sleeveRight: new THREE.MeshStandardMaterial({ map: atlasMap("sleeveRight"), ...fabric }),
-    armLeft: new THREE.MeshStandardMaterial({ map: atlasMap("armLeft"), ...panel }),
-    armRight: new THREE.MeshStandardMaterial({ map: atlasMap("armRight"), ...panel }),
+    sleeveLeft: new THREE.MeshStandardMaterial({
+      map: atlasMap("sleeveLeft"),
+      ...fabric,
+      transparent: true,
+      alphaTest: 0.035,
+      depthWrite: false
+    }),
+    sleeveRight: new THREE.MeshStandardMaterial({
+      map: atlasMap("sleeveRight"),
+      ...fabric,
+      transparent: true,
+      alphaTest: 0.035,
+      depthWrite: false
+    }),
+    armLeft: new THREE.MeshStandardMaterial({
+      map: atlasMap("armLeft"),
+      ...panel,
+      transparent: true,
+      alphaTest: 0.025,
+      depthWrite: false
+    }),
+    armRight: new THREE.MeshStandardMaterial({
+      map: atlasMap("armRight"),
+      ...panel,
+      transparent: true,
+      alphaTest: 0.025,
+      depthWrite: false
+    }),
     handLeft: new THREE.MeshStandardMaterial({
       map: atlasMap("handLeft"),
       ...panel,
