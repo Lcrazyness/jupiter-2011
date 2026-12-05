@@ -71,6 +71,12 @@ export function createCharacterMaterials(THREE, renderer) {
       metalness: 0,
       side: THREE.DoubleSide
     }),
+    shoeUpperBase: new THREE.MeshStandardMaterial({
+      color: 0xe3e0d8,
+      roughness: 0.98,
+      metalness: 0,
+      side: THREE.DoubleSide
+    }),
     faceLeft: new THREE.MeshStandardMaterial({ map: imageMap(faceLeftUrl), ...face }),
     faceRight: new THREE.MeshStandardMaterial({ map: imageMap(faceRightUrl), ...face }),
     rearScalp: new THREE.MeshStandardMaterial({
