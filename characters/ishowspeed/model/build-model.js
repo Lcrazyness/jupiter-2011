@@ -4,8 +4,8 @@ import { createCharacterRig } from "../rig/create-rig.js";
 const FRONT_START = -Math.PI / 2;
 const BACK_START = Math.PI / 2;
 const HALF_TURN = Math.PI;
-const LEFT_HEAD_START = -Math.PI;
-const RIGHT_HEAD_START = 0;
+const LEFT_HEAD_START = Math.PI / 2;
+const RIGHT_HEAD_START = Math.PI * 1.5;
 const HEAD_HEMISPHERE_LENGTH = Math.PI;
 
 function addMesh(THREE, parent, geometry, material, position = [0, 0, 0], scale = [1, 1, 1]) {
@@ -77,7 +77,7 @@ function buildHair(THREE, head, mats) {
   const rearHair = addMesh(
     THREE,
     head,
-    latheSector(THREE, rearProfile, Math.PI / 2, Math.PI, 28, 0.86),
+    latheSector(THREE, rearProfile, 0, Math.PI, 36, 0.86),
     mats.dreadlocks
   );
   rearHair.name = "Separate_Rear_Scalp_Hair";
@@ -190,12 +190,21 @@ function buildHand(THREE, wrist, mats, isLeft) {
   // The image fills the complete palm/hand card and faces the character front (+Z).
   const handMap = isLeft ? mats.handLeft : mats.handRight;
 
+  addMesh(
+    THREE,
+    wrist,
+    new THREE.SphereGeometry(1, 12, 9),
+    mats.skinBase,
+    [0, -0.088, 0.012],
+    [0.064, 0.088, 0.028]
+  ).name = isLeft ? "Left_Hand_Volume" : "Right_Hand_Volume";
+
   const hand = addMesh(
     THREE,
     wrist,
-    new THREE.PlaneGeometry(0.17, 0.185, 1, 1),
+    new THREE.PlaneGeometry(0.13, 0.185, 1, 1),
     handMap,
-    [0, -0.088, 0.048]
+    [0, -0.088, 0.043]
   );
   hand.name = isLeft ? "Original_Left_Hand_Full_Texture" : "Original_Right_Hand_Full_Texture";
   hand.renderOrder = 2;
