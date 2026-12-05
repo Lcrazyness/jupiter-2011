@@ -1,6 +1,7 @@
 export const CHARACTER_ATLAS_SIZE = 960;
 
 export const CHARACTER_TEXTURE_REGIONS = {
+  hairCap: [388, 57, 184, 78],
   shirtFront: [610, 4, 123, 184],
   shirtBack: [787, 4, 154, 184],
   sleeveLeft: [4, 212, 184, 151],
