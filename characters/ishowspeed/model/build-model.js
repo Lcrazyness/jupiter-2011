@@ -63,15 +63,16 @@ function buildHair(THREE, head, mats) {
   // Only the posterior scalp is built separately so the face texture never
   // has to be stretched across the back of the skull.
   const rearProfile = roundedProfile([
-    [0.155, -0.055],
-    [0.180, -0.020],
-    [0.196, 0.040],
-    [0.199, 0.095],
-    [0.183, 0.155],
-    [0.145, 0.205],
-    [0.085, 0.244],
-    [0.026, 0.263],
-    [0.0, 0.265]
+    [0.135, -0.210],
+    [0.170, -0.180],
+    [0.205, -0.120],
+    [0.226, -0.040],
+    [0.232, 0.040],
+    [0.228, 0.120],
+    [0.205, 0.190],
+    [0.150, 0.245],
+    [0.080, 0.278],
+    [0.0, 0.288]
   ]);
 
   const rearHair = addMesh(
