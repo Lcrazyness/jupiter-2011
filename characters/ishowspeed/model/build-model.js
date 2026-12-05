@@ -4,7 +4,9 @@ import { createCharacterRig } from "../rig/create-rig.js";
 const FRONT_START = -Math.PI / 2;
 const BACK_START = Math.PI / 2;
 const HALF_TURN = Math.PI;
-const FACE_HALF = Math.PI / 2;
+const LEFT_HEAD_START = -Math.PI;
+const RIGHT_HEAD_START = 0;
+const HEAD_HEMISPHERE_LENGTH = Math.PI;
 
 function addMesh(THREE, parent, geometry, material, position = [0, 0, 0], scale = [1, 1, 1]) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -57,44 +59,30 @@ function addDreadlock(THREE, parent, start, control, end, radius, material, name
 }
 
 function buildHair(THREE, head, mats) {
-  // The head-wrap already contains Speed's front hairline and forehead locs.
-  // This shallow, texture-mapped crown fills only the top/back of the scalp.
-  const cap = addMesh(
+  // The supplied left/right head wraps contain the actual front and side hair.
+  // Only the posterior scalp is built separately so the face texture never
+  // has to be stretched across the back of the skull.
+  const rearProfile = roundedProfile([
+    [0.155, -0.055],
+    [0.180, -0.020],
+    [0.196, 0.040],
+    [0.199, 0.095],
+    [0.183, 0.155],
+    [0.145, 0.205],
+    [0.085, 0.244],
+    [0.026, 0.263],
+    [0.0, 0.265]
+  ]);
+
+  const rearHair = addMesh(
     THREE,
     head,
-    new THREE.SphereGeometry(
-      0.218,
-      24,
-      12,
-      0,
-      Math.PI * 2,
-      0,
-      Math.PI * 0.39
-    ),
-    mats.hairCap,
-    [0, 0.055, -0.010],
-    [1.015, 0.88, 0.94]
+    latheSector(THREE, rearProfile, Math.PI / 2, Math.PI, 28, 0.86),
+    mats.dreadlocks
   );
-  cap.name = "Original_Atlas_Hair_Crown";
+  rearHair.name = "Separate_Rear_Scalp_Hair";
 
-  // A small number of side locks add depth without laying a second fringe
-  // over the already-textured eyes and forehead.
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 5; i += 1) {
-      const x = side * (0.157 + i * 0.009);
-      addDreadlock(
-        THREE,
-        head,
-        [x * 0.95, 0.145 - i * 0.006, -0.025 - i * 0.025],
-        [x * 1.05, 0.025 - i * 0.008, 0.055],
-        [side * (0.195 + i * 0.003), -0.075 + (i % 2) * 0.012, 0.028],
-        0.0095,
-        mats.dreadlocks,
-        side < 0 ? "Left_Side_Freeform_Lock" : "Right_Side_Freeform_Lock"
-      );
-    }
-  }
-
+  // The low fade sits at the sideburn/temple area, below the main locks.
   for (const side of [-1, 1]) {
     const fade = addMesh(
       THREE,
@@ -110,29 +98,31 @@ function buildHair(THREE, head, mats) {
 
 function buildHead(THREE, head, mats) {
   const profile = createHeadProfile();
-  const base = latheSector(THREE, profile, 0, Math.PI * 2, 36, 0.86);
+  const base = latheSector(THREE, profile, 0, Math.PI * 2, 48, 0.86);
   const headMesh = addMesh(THREE, head, base, mats.skinBase);
-  headMesh.name = "Short_Egg_Head_Base";
+  headMesh.name = "Complete_Egg_Shaped_Head_Base";
 
+  // Each split image wraps one full side hemisphere: front centreline,
+  // around the ear/side, and all the way to the rear centreline.
   const leftWrap = addMesh(
     THREE,
     head,
-    latheSector(THREE, profile, FRONT_START, FACE_HALF, 30, 0.864),
+    latheSector(THREE, profile, LEFT_HEAD_START, HEAD_HEMISPHERE_LENGTH, 48, 0.868),
     mats.faceLeft,
     [0, 0, 0],
-    [1.003, 1.003, 1.003]
+    [1.004, 1.004, 1.004]
   );
-  leftWrap.name = "Original_Face_Texture_Wrap_Left";
+  leftWrap.name = "Original_Face_Texture_Wrap_Left_Half_Head";
 
   const rightWrap = addMesh(
     THREE,
     head,
-    latheSector(THREE, profile, 0, FACE_HALF, 30, 0.864),
+    latheSector(THREE, profile, RIGHT_HEAD_START, HEAD_HEMISPHERE_LENGTH, 48, 0.868),
     mats.faceRight,
     [0, 0, 0],
-    [1.003, 1.003, 1.003]
+    [1.004, 1.004, 1.004]
   );
-  rightWrap.name = "Original_Face_Texture_Wrap_Right";
+  rightWrap.name = "Original_Face_Texture_Wrap_Right_Half_Head";
 
   buildHair(THREE, head, mats);
 }
@@ -195,48 +185,20 @@ function addFrontBackLathe(THREE, parent, profile, frontMaterial, backMaterial, 
 }
 
 function buildHand(THREE, wrist, mats, isLeft) {
-  const skin = isLeft ? mats.armLeft : mats.armRight;
+  // These PNG-derived WebP maps have a transparent background and were
+  // vertically flipped so the wrist sits at the top and fingers hang down.
+  // The image fills the complete palm/hand card and faces the character front (+Z).
   const handMap = isLeft ? mats.handLeft : mats.handRight;
 
-  addMesh(
+  const hand = addMesh(
     THREE,
     wrist,
-    new THREE.SphereGeometry(1, 12, 9),
-    skin,
-    [0, -0.040, 0.012],
-    [0.067, 0.084, 0.035]
-  ).name = isLeft ? "Left_Palm_Base" : "Right_Palm_Base";
-
-  const palm = addMesh(
-    THREE,
-    wrist,
-    new THREE.PlaneGeometry(0.112, 0.139),
+    new THREE.PlaneGeometry(0.17, 0.185, 1, 1),
     handMap,
-    [0, -0.041, 0.048]
+    [0, -0.088, 0.048]
   );
-  palm.name = isLeft ? "Original_Left_Hand_Texture" : "Original_Right_Hand_Texture";
-
-  for (let finger = 0; finger < 4; finger += 1) {
-    const x = (finger - 1.5) * 0.026;
-    const fingerLength = finger === 1 || finger === 2 ? 0.068 : 0.056;
-    const joint = addMesh(
-      THREE,
-      wrist,
-      new THREE.CapsuleGeometry(0.0095, fingerLength, 3, 7),
-      skin,
-      [x, -0.112 - fingerLength * 0.18, 0.018]
-    );
-    joint.rotation.z = (finger - 1.5) * 0.08;
-  }
-
-  const thumb = addMesh(
-    THREE,
-    wrist,
-    new THREE.CapsuleGeometry(0.011, 0.052, 3, 7),
-    skin,
-    [isLeft ? -0.071 : 0.071, -0.062, 0.014]
-  );
-  thumb.rotation.z = isLeft ? -0.76 : 0.76;
+  hand.name = isLeft ? "Original_Left_Hand_Full_Texture" : "Original_Right_Hand_Full_Texture";
+  hand.renderOrder = 2;
 }
 
 function buildShoe(THREE, ankle, mats, isLeft) {
