@@ -59,13 +59,6 @@ export function createCharacterMaterials(THREE, renderer) {
     }),
     faceLeft: new THREE.MeshStandardMaterial({ map: imageMap(faceLeftUrl), ...face }),
     faceRight: new THREE.MeshStandardMaterial({ map: imageMap(faceRightUrl), ...face }),
-    hairCap: new THREE.MeshStandardMaterial({
-      map: atlasMap("hairCap"),
-      color: 0xffffff,
-      roughness: 0.99,
-      metalness: 0,
-      flatShading: false
-    }),
     dreadlocks: new THREE.MeshStandardMaterial({
       color: 0x070707,
       roughness: 0.99,
