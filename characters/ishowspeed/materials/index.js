@@ -1,57 +1,107 @@
-import { createCharacterTextures } from "../textures/create-textures.js";
+import { CHARACTER_ATLAS_SIZE, CHARACTER_TEXTURE_REGIONS } from "../textures/texture-regions.js";
 
 export function createCharacterMaterials(THREE, renderer) {
-  const textures = createCharacterTextures(THREE, renderer);
-  const fabric = { roughness: 0.96, flatShading: true };
+  const loader = new THREE.TextureLoader();
+  const atlasUrl = new URL("../textures/maps/speed-atlas.webp", import.meta.url).href;
+  const faceLeftUrl = new URL("../textures/maps/head-left.webp", import.meta.url).href;
+  const faceRightUrl = new URL("../textures/maps/head-right.webp", import.meta.url).href;
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  function configureTexture(texture) {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = Math.min(8, maxAnisotropy);
+    texture.magFilter = THREE.LinearFilter;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  function atlasMap(regionName) {
+    const [x, y, width, height] = CHARACTER_TEXTURE_REGIONS[regionName];
+    const map = loader.load(atlasUrl);
+    map.wrapS = THREE.ClampToEdgeWrapping;
+    map.wrapT = THREE.ClampToEdgeWrapping;
+    map.offset.set(x / CHARACTER_ATLAS_SIZE, 1 - (y + height) / CHARACTER_ATLAS_SIZE);
+    map.repeat.set(width / CHARACTER_ATLAS_SIZE, height / CHARACTER_ATLAS_SIZE);
+    return configureTexture(map);
+  }
+
+  function imageMap(url) {
+    const map = loader.load(url);
+    map.wrapS = THREE.ClampToEdgeWrapping;
+    map.wrapT = THREE.ClampToEdgeWrapping;
+    return configureTexture(map);
+  }
+
+  const fabric = { roughness: 0.94, metalness: 0, flatShading: true };
+  const panel = { roughness: 0.92, metalness: 0, side: THREE.DoubleSide };
+  const face = {
+    color: 0xffffff,
+    roughness: 0.94,
+    metalness: 0,
+    transparent: true,
+    alphaTest: 0.035,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
+  };
 
   return {
-    skin: new THREE.MeshStandardMaterial({
-      map: textures.skin,
-      color: 0xffffff,
-      roughness: 0.92,
+    skinBase: new THREE.MeshStandardMaterial({
+      color: 0x86563e,
+      roughness: 0.95,
       flatShading: true
     }),
-    skinLight: new THREE.MeshStandardMaterial({
-      map: textures.skin,
-      color: 0xffeee4,
-      roughness: 0.92,
+    faceLeft: new THREE.MeshStandardMaterial({ map: imageMap(faceLeftUrl), ...face }),
+    faceRight: new THREE.MeshStandardMaterial({ map: imageMap(faceRightUrl), ...face }),
+    scalp: new THREE.MeshStandardMaterial({
+      color: 0x080808,
+      roughness: 0.99,
       flatShading: true
     }),
-    hair: new THREE.MeshStandardMaterial({
-      map: textures.hair,
-      color: 0xffffff,
+    dreadlocks: new THREE.MeshStandardMaterial({
+      color: 0x070707,
       roughness: 0.99,
       flatShading: true
     }),
     fade: new THREE.MeshStandardMaterial({
-      map: textures.fade,
-      color: 0xffffff,
+      color: 0x30211d,
       roughness: 1,
       flatShading: true
     }),
-    shirt: new THREE.MeshStandardMaterial({ map: textures.shirt, ...fabric }),
-    shirtFabric: new THREE.MeshStandardMaterial({ map: textures.shirtFabric, ...fabric }),
-    pants: new THREE.MeshStandardMaterial({ map: textures.pants, ...fabric }),
-    shoes: new THREE.MeshStandardMaterial({
-      map: textures.shoes,
-      roughness: 0.88,
-      flatShading: true
-    }),
-    shoeSole: new THREE.MeshStandardMaterial({
-      color: 0x333532,
-      roughness: 1,
-      flatShading: true
-    }),
-    eyeWhite: new THREE.MeshStandardMaterial({ color: 0xe2ded5, roughness: 0.82 }),
-    eyeDark: new THREE.MeshStandardMaterial({ color: 0x211917, roughness: 0.82 }),
-    mouth: new THREE.MeshStandardMaterial({ color: 0x4a2924, roughness: 1 }),
-    mustache: new THREE.MeshStandardMaterial({
-      color: 0x241916,
+    shirtFront: new THREE.MeshStandardMaterial({ map: atlasMap("shirtFront"), ...fabric }),
+    shirtBack: new THREE.MeshStandardMaterial({ map: atlasMap("shirtBack"), ...fabric }),
+    sleeveLeft: new THREE.MeshStandardMaterial({ map: atlasMap("sleeveLeft"), ...fabric }),
+    sleeveRight: new THREE.MeshStandardMaterial({ map: atlasMap("sleeveRight"), ...fabric }),
+    armLeft: new THREE.MeshStandardMaterial({ map: atlasMap("armLeft"), ...panel }),
+    armRight: new THREE.MeshStandardMaterial({ map: atlasMap("armRight"), ...panel }),
+    handLeft: new THREE.MeshStandardMaterial({
+      map: atlasMap("handLeft"),
+      ...panel,
       transparent: true,
-      opacity: 0.22,
-      roughness: 1,
+      alphaTest: 0.035,
       depthWrite: false
     }),
-    shirtTrim: new THREE.MeshStandardMaterial({ color: 0xe0d8c9, roughness: 0.9 })
+    handRight: new THREE.MeshStandardMaterial({
+      map: atlasMap("handRight"),
+      ...panel,
+      transparent: true,
+      alphaTest: 0.035,
+      depthWrite: false
+    }),
+    pantsWaistFront: new THREE.MeshStandardMaterial({ map: atlasMap("pantsWaistFront"), ...fabric }),
+    pantsWaistBack: new THREE.MeshStandardMaterial({ map: atlasMap("pantsWaistBack"), ...fabric }),
+    pantsFrontLeft: new THREE.MeshStandardMaterial({ map: atlasMap("pantsFrontLeft"), ...fabric }),
+    pantsFrontRight: new THREE.MeshStandardMaterial({ map: atlasMap("pantsFrontRight"), ...fabric }),
+    pantsBackLeft: new THREE.MeshStandardMaterial({ map: atlasMap("pantsBackLeft"), ...fabric }),
+    pantsBackRight: new THREE.MeshStandardMaterial({ map: atlasMap("pantsBackRight"), ...fabric }),
+    shoeSideLeft: new THREE.MeshStandardMaterial({ map: atlasMap("shoeSideLeft"), ...panel, transparent: true, alphaTest: 0.035 }),
+    shoeSideRight: new THREE.MeshStandardMaterial({ map: atlasMap("shoeSideRight"), ...panel, transparent: true, alphaTest: 0.035 }),
+    shoeTop: new THREE.MeshStandardMaterial({ map: atlasMap("shoeTop"), ...panel, transparent: true, alphaTest: 0.035 }),
+    shoeHeel: new THREE.MeshStandardMaterial({ map: atlasMap("shoeHeel"), ...panel, transparent: true, alphaTest: 0.035 }),
+    shoeSole: new THREE.MeshStandardMaterial({ color: 0x292b2d, roughness: 1, flatShading: true })
   };
 }
