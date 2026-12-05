@@ -76,6 +76,21 @@ export function createCharacterTextures(THREE, renderer) {
     }
   });
 
+  const fade = makeTexture(ctx => {
+    const gradient = ctx.createLinearGradient(0, 0, 0, 512);
+    gradient.addColorStop(0, "#211b19");
+    gradient.addColorStop(0.55, "#33251f");
+    gradient.addColorStop(1, "#171312");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i += 1) {
+      const x = (i * 83) % 512;
+      const y = (i * 167) % 512;
+      ctx.fillStyle = i % 2 ? "rgba(125,91,72,.24)" : "rgba(0,0,0,.28)";
+      ctx.fillRect(x, y, 2, 2);
+    }
+  });
+
   const shirt = makeTexture(ctx => {
     addFabricGrain(ctx, "#a9272a", "#f0d2c4");
     ctx.fillStyle = "#741d22";
