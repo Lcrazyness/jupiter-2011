@@ -142,5 +142,5 @@ export function createCharacterTextures(THREE, renderer) {
     }
   });
 
-  return { skin, hair, shirt, shirtFabric, pants, shoes };
+  return { skin, hair, fade, shirt, shirtFabric, pants, shoes };
 }
