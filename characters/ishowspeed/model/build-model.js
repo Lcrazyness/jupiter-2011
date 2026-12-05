@@ -84,8 +84,8 @@ function buildHair(THREE, head, mats) {
     for (let col = 0; col < columns; col += 1) {
       const x = -0.176 + col * 0.0293;
       const z = -0.060 + row * 0.070;
-      const length = 0.205 + ((col + row * 2) % 4) * 0.015;
-      const endY = 0.125 - length;
+      const length = 0.145 + ((col + row * 2) % 4) * 0.012;
+      const endY = 0.115 - length;
       const endZ = 0.155 + row * 0.009;
       addDreadlock(
         THREE,
@@ -183,19 +183,21 @@ function legProfile(halfLength, topRadius, bottomRadius) {
   ]);
 }
 
-function addFrontBackLathe(THREE, parent, profile, frontMaterial, backMaterial, depthScale = 0.84) {
-  addMesh(
+function addFrontBackLathe(THREE, parent, profile, frontMaterial, backMaterial, depthScale = 0.84, localY = 0) {
+  const front = addMesh(
     THREE,
     parent,
     latheSector(THREE, profile, FRONT_START, HALF_TURN, 22, depthScale),
     frontMaterial
   );
-  addMesh(
+  const back = addMesh(
     THREE,
     parent,
     latheSector(THREE, profile, BACK_START, HALF_TURN, 22, depthScale),
     backMaterial
   );
+  front.position.y = localY;
+  back.position.y = localY;
 }
 
 function buildHand(THREE, wrist, mats, isLeft) {
@@ -365,7 +367,8 @@ export function buildIShowSpeedModel(THREE, renderer) {
       legProfile(0.16, 0.081, 0.068),
       front,
       back,
-      0.88
+      0.88,
+      -0.16
     );
 
     buildShoe(THREE, ankle, mats, isLeft);
