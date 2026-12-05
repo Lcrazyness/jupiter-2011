@@ -37,7 +37,7 @@ export function createCharacterRig(THREE) {
   for (const side of [-1, 1]) {
     const shoulder = new THREE.Bone();
     shoulder.name = side < 0 ? "Left_Shoulder" : "Right_Shoulder";
-    shoulder.position.set(side * 0.35, 0.19, 0);
+    shoulder.position.set(side * 0.30, 0.19, 0);
     chest.add(shoulder);
     shoulders.push(shoulder);
 
