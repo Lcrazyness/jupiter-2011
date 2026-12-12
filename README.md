@@ -14,17 +14,13 @@ Open `index.html` through GitHub Pages or run a local static web server from the
 - `src/world/` — baseplate, lighting, and playground props
 - `src/player/` — movement controller and third-person camera
 - `src/ui/` — speed and movement HUD
-- `characters/ishowspeed/` — dedicated model, materials, rig, animation, and source textures
+- `characters/ishowspeed/` — imported textured model and animation loader
 
-## IShowSpeed character
+## IShowSpeed player
 
-The player model is assembled from separate low-poly 3D body parts on a named rig. It uses the uploaded source texture sheet in-game:
-- The face is split vertically into left and right head-wrap images and applied directly to the head UV surfaces.
-- Shirt front/back, sleeves, skin strips, hands, pants panels, and shoe panels each use their own region from the source atlas.
-- The head is a short egg-shaped profile; the torso and limbs use rounded profiles rather than box-shaped body parts.
-- Black mostly straight freeform dreadlocks are modeled over the top/front of the head, with a close fade at the sides.
+The player is loaded from `characters/ishowspeed/model/ishowspeed.glb`. The GLB is expected to contain the textured skinned mesh, shared humanoid skeleton, and three animation clips: `Idle`, `Walk`, and `Run`.
 
-The face is not recreated with geometric eyes/nose/mouth. It comes from the actual two face texture images in `characters/ishowspeed/textures/maps/`.
+The loader uses the embedded textures, normalizes the model to 1.8 world units tall, and blends between the animation clips. The existing WASD movement, Shift sprint, Space jump, and third-person camera systems remain separate from the model.
 
 ## Controls
 
@@ -36,5 +32,3 @@ The face is not recreated with geometric eyes/nose/mouth. It comes from the actu
 | Drag mouse | Orbit camera |
 | Mouse wheel | Zoom camera |
 | Enable mouse look | Lock pointer for mouse-look; press Escape to release |
-
-This is a GTA III-era inspired low-poly browser prototype, not a photorealistic scan or a final Blender-authored GLB. The 3D silhouette, UV texture mapping, rig, and movement are in place for further art refinement.
