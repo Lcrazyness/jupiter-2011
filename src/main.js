@@ -30,7 +30,15 @@ const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerH
 camera.position.set(0, 3, 6);
 
 createWorld(THREE, scene, renderer);
-const character = createIShowSpeed(THREE, renderer);
+
+let character;
+try {
+  character = await createIShowSpeed(THREE);
+} catch (error) {
+  loading.innerHTML = '<div class="loading-card"><div class="loading-title">PLAYER MODEL NOT FOUND</div><div class="loading-sub">Add characters/ishowspeed/model/ishowspeed.glb to the repository, then reload</div></div>';
+  throw error;
+}
+
 scene.add(character.group);
 
 const movement = createMovementController(THREE, character.group);
@@ -39,7 +47,6 @@ const hud = createHud();
 hud.bindMouseLook(() => cameraRig.togglePointerLock());
 
 const clock = new THREE.Clock();
-let elapsed = 0;
 
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -52,9 +59,8 @@ window.addEventListener("resize", resize);
 function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.04);
-  elapsed += delta;
   const movementState = movement.update(delta, cameraRig.yaw);
-  character.animate(delta, elapsed, movementState);
+  character.animate(delta, 0, movementState);
   cameraRig.update(delta);
   hud.update(movementState);
   renderer.render(scene, camera);
@@ -69,4 +75,5 @@ animate();
 window.addEventListener("beforeunload", () => {
   movement.dispose();
   cameraRig.dispose();
+  character.mixer.stopAllAction();
 });
