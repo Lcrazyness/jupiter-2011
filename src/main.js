@@ -35,7 +35,9 @@ let character;
 try {
   character = await createIShowSpeed(THREE);
 } catch (error) {
-  loading.innerHTML = '<div class="loading-card"><div class="loading-title">PLAYER MODEL NOT FOUND</div><div class="loading-sub">Add characters/ishowspeed/model/ishowspeed.glb to the repository, then reload</div></div>';
+  console.error("IShowSpeed model failed to load:", error);
+  loading.innerHTML = '<div class="loading-card"><div class="loading-title">PLAYER MODEL FAILED TO LOAD</div><div class="loading-sub" id="model-load-error"></div></div>';
+  loading.querySelector("#model-load-error").textContent = error?.message || "Unknown model loading error.";
   throw error;
 }
 
