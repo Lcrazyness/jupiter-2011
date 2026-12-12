@@ -1,5 +1,9 @@
-# IShowSpeed model
+# IShowSpeed player model
 
-`build-model.js` builds the low-poly character from individual Three.js meshes: head, hair locks, torso, upper/lower arms, hands, upper/lower legs, and shoes. Face features and each dreadlock are separate meshes so they can be adjusted independently.
+The live player model is the rigged, textured GLB at:
 
-The face is oriented toward local +Z. The character's local forward direction is +Z.
+`ishowspeed.glb`
+
+It is loaded by `characters/ishowspeed/index.js` with Three.js `GLTFLoader`. The GLB contains the skinned character mesh, embedded textures, one shared humanoid skeleton, and the `Idle`, `Walk`, and `Run` animation clips.
+
+The game uses the model's local +Z direction as forward and normalizes its height to 1.8 world units. Keep the model's embedded textures and animation clips when replacing this file.
