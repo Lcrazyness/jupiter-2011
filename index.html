@@ -7,7 +7,12 @@
   <title>Jupiter Incident 2011 — 3D Prototype</title>
   <link rel="stylesheet" href="./styles/game.css">
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
   </script>
 </head>
 <body>
@@ -40,7 +45,7 @@
     </section>
   </footer>
   <div class="hint">DRAG TO LOOK AROUND · SCROLL TO CHANGE CAMERA DISTANCE</div>
-  <div id="loading"><div class="loading-card"><div class="loading-title">JUPITER INCIDENT 2011</div><div class="loading-sub">Building the playground</div><div class="loading-bar"></div></div></div>
+  <div id="loading"><div class="loading-card"><div class="loading-title">JUPITER INCIDENT 2011</div><div class="loading-sub">Loading the world and player model</div><div class="loading-bar"></div></div></div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>
