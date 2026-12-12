@@ -2,9 +2,33 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const MODEL_URL = new URL("./model/ishowspeed.glb", import.meta.url).href;
 
+async function loadCharacterGLB(loader) {
+  const response = await fetch(MODEL_URL, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`The character file request failed with HTTP ${response.status}.`);
+  }
+
+  const data = await response.arrayBuffer();
+  if (data.byteLength < 12) {
+    throw new Error(`The character file is incomplete: the server returned only ${data.byteLength} bytes. Upload the actual ishowspeed.glb file to GitHub.`);
+  }
+
+  const header = new TextDecoder().decode(new Uint8Array(data, 0, 4));
+  if (header !== "glTF") {
+    throw new Error(`The character file is not a valid binary GLB (header: "${header}"). Re-upload the original .glb file.`);
+  }
+
+  const declaredLength = new DataView(data).getUint32(8, true);
+  if (declaredLength !== data.byteLength) {
+    throw new Error(`The character file is truncated: its header declares ${declaredLength} bytes, but the browser received ${data.byteLength}.`);
+  }
+
+  return loader.parseAsync(data, new URL("./model/", import.meta.url).href);
+}
+
 export async function createIShowSpeed(THREE) {
   const loader = new GLTFLoader();
-  const gltf = await loader.loadAsync(MODEL_URL);
+  const gltf = await loadCharacterGLB(loader);
   const group = gltf.scene;
 
   group.name = "IShowSpeed_Player";
@@ -21,7 +45,6 @@ export async function createIShowSpeed(THREE) {
     }
   });
 
-  // Match the existing player scale and put the model's feet on ground level.
   group.updateMatrixWorld(true);
   const initialBounds = new THREE.Box3().setFromObject(group);
   const initialSize = initialBounds.getSize(new THREE.Vector3());
@@ -41,7 +64,7 @@ export async function createIShowSpeed(THREE) {
   const runClip = findClip("run") || walkClip || idleClip;
 
   if (!idleClip) {
-    throw new Error("The IShowSpeed GLB does not contain an animation clip.");
+    throw new Error("The IShowSpeed GLB loaded, but it contains no animation clips.");
   }
 
   const actions = {
