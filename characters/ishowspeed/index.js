@@ -1,6 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const MODEL_URL = new URL("./model/ishowspeed.glb", import.meta.url).href;
+const MODEL_URL = new URL("./model/ishowspeed3d-textured-compressed-1-pack.glb", import.meta.url).href;
 
 async function loadCharacterGLB(loader) {
   const response = await fetch(MODEL_URL, { cache: "no-store" });
@@ -10,12 +10,12 @@ async function loadCharacterGLB(loader) {
 
   const data = await response.arrayBuffer();
   if (data.byteLength < 12) {
-    throw new Error(`The character file is incomplete: the server returned only ${data.byteLength} bytes. Upload the actual ishowspeed.glb file to GitHub.`);
+    throw new Error(`The character file is incomplete: the server returned only ${data.byteLength} bytes. Upload the actual ishowspeed3d-textured-compressed-1-pack.glb file to GitHub.`);
   }
 
   const header = new TextDecoder().decode(new Uint8Array(data, 0, 4));
   if (header !== "glTF") {
-    throw new Error(`The character file is not a valid binary GLB (header: "${header}"). Re-upload the original .glb file.`);
+    throw new Error(`The character file is not a valid binary GLB (header: "${header}"). Re-upload the original ishowspeed3d-textured-compressed-1-pack.glb file.`);
   }
 
   const declaredLength = new DataView(data).getUint32(8, true);
