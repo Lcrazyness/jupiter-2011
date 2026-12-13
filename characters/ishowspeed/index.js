@@ -26,6 +26,64 @@ async function loadCharacterGLB(loader) {
   return loader.parseAsync(data, new URL("./model/", import.meta.url).href);
 }
 
+// SkinnedMesh world bounds can be empty before the first skeleton update.
+// Measure the bind-pose position attributes directly instead of relying on
+// Box3.setFromObject(), which may return a zero-height box for this GLB.
+function getBindPoseBounds(THREE, modelRoot) {
+  modelRoot.updateMatrixWorld(true);
+
+  const bounds = new THREE.Box3();
+  const rootWorldInverse = new THREE.Matrix4().copy(modelRoot.matrixWorld).invert();
+  const vertex = new THREE.Vector3();
+  let vertexCount = 0;
+
+  modelRoot.traverse((object) => {
+    if (!object.isMesh || !object.geometry) return;
+
+    const position = object.geometry.getAttribute("position");
+    if (!position || position.count === 0) return;
+
+    const meshToRoot = new THREE.Matrix4()
+      .copy(rootWorldInverse)
+      .multiply(object.matrixWorld);
+
+    for (let i = 0; i < position.count; i += 1) {
+      vertex.fromBufferAttribute(position, i).applyMatrix4(meshToRoot);
+      if (
+        Number.isFinite(vertex.x) &&
+        Number.isFinite(vertex.y) &&
+        Number.isFinite(vertex.z)
+      ) {
+        bounds.expandByPoint(vertex);
+        vertexCount += 1;
+      }
+    }
+  });
+
+  return { bounds, vertexCount };
+}
+
+function getSkeletonHeight(THREE, modelRoot) {
+  modelRoot.updateMatrixWorld(true);
+  const rootWorldInverse = new THREE.Matrix4().copy(modelRoot.matrixWorld).invert();
+  const point = new THREE.Vector3();
+  const bounds = new THREE.Box3();
+  let boneCount = 0;
+
+  modelRoot.traverse((object) => {
+    if (!object.isBone) return;
+    object.getWorldPosition(point);
+    point.applyMatrix4(rootWorldInverse);
+    bounds.expandByPoint(point);
+    boneCount += 1;
+  });
+
+  return {
+    height: boneCount > 1 ? bounds.max.y - bounds.min.y : 0,
+    boneCount
+  };
+}
+
 export async function createIShowSpeed(THREE) {
   const loader = new GLTFLoader();
   const gltf = await loadCharacterGLB(loader);
@@ -45,20 +103,21 @@ export async function createIShowSpeed(THREE) {
     }
   });
 
-  // Keep the movement root at y=0. The movement controller treats that
-  // origin as the floor, so only offset the imported model inside the actor.
-  modelRoot.updateMatrixWorld(true);
-  const sourceBounds = new THREE.Box3().setFromObject(modelRoot);
+  const { bounds: sourceBounds, vertexCount } = getBindPoseBounds(THREE, modelRoot);
   const sourceSize = sourceBounds.getSize(new THREE.Vector3());
-  if (sourceSize.y <= 0.0001) {
-    throw new Error("The IShowSpeed GLB has no usable character height.");
+
+  if (vertexCount < 3 || !Number.isFinite(sourceSize.y) || sourceSize.y < 0.1) {
+    const skeleton = getSkeletonHeight(THREE, modelRoot);
+    throw new Error(
+      `The IShowSpeed file contains ${skeleton.boneCount} bones, but its mesh vertex positions are missing or collapsed (mesh height: ${Number(sourceSize.y || 0).toFixed(4)}; skeleton height: ${skeleton.height.toFixed(3)}). Replace the repository GLB with the repaired geometry version; adding or changing code cannot restore zeroed mesh vertices.`
+    );
   }
 
-  modelRoot.scale.multiplyScalar(1.8 / sourceSize.y);
-  modelRoot.updateMatrixWorld(true);
-
-  const scaledBounds = new THREE.Box3().setFromObject(modelRoot);
-  modelRoot.position.y -= scaledBounds.min.y;
+  // Keep the movement root at y=0. Offset only the imported model so the
+  // movement controller's floor position is independent of the GLB origin.
+  const scaleFactor = 1.8 / sourceSize.y;
+  modelRoot.scale.multiplyScalar(scaleFactor);
+  modelRoot.position.y -= sourceBounds.min.y * scaleFactor;
   modelRoot.updateMatrixWorld(true);
 
   const actor = new THREE.Group();
@@ -66,8 +125,8 @@ export async function createIShowSpeed(THREE) {
   actor.userData.characterId = "ishowspeed";
   actor.add(modelRoot);
 
-  // The mixer must target the imported GLTF scene so all 65 rig joints,
-  // including the finger joints, receive their original animation tracks.
+  // Target the GLTF scene, not the outer movement root, so its original
+  // animation tracks continue to drive the imported skeleton and fingers.
   const mixer = new THREE.AnimationMixer(modelRoot);
   const clips = gltf.animations || [];
   const findClip = (...names) => clips.find((clip) => names.includes(clip.name.toLowerCase()));
@@ -122,7 +181,6 @@ export async function createIShowSpeed(THREE) {
 
     mixer.update(delta);
 
-    // Keep the final jump pose until the player lands.
     if (activeName === "jump" && activeAction.time >= jumpClip.duration) {
       activeAction.paused = true;
     }
