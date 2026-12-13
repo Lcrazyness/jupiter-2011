@@ -1,5 +1,5 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { createCustomPoseController } from "./animations/custom-poses.js";
+import { createCharacterAnimationSystem } from "./animations/animation-system.js";
 
 const MODEL_URL = new URL("./model/ishowspeed-rigged-fixed.glb", import.meta.url).href;
 
@@ -129,7 +129,7 @@ export async function createIShowSpeed(THREE) {
   // Target the GLTF scene, not the outer movement root, so its original
   // animation tracks continue to drive the imported skeleton and fingers.
   const mixer = new THREE.AnimationMixer(modelRoot);
-  const customPoses = createCustomPoseController(THREE, modelRoot);
+  const customAnimations = createCharacterAnimationSystem(THREE, modelRoot);
   // The imported locomotion clips contain Hips.position root-motion tracks.
   // World movement and jumping are already handled by movement-controller.js,
   // so remove those tracks to stop the model sliding or drifting by itself.
@@ -189,7 +189,7 @@ export async function createIShowSpeed(THREE) {
     }
 
     mixer.update(delta);
-    customPoses.update(delta);
+    customAnimations.update(delta);
 
     if (activeName === "jump" && activeAction.time >= jumpClip.duration) {
       activeAction.paused = true;
@@ -201,7 +201,7 @@ export async function createIShowSpeed(THREE) {
     animate: update,
     mixer,
     clips: clips.map((clip) => clip.name),
-    customPoses,
-    dispose: () => customPoses.dispose()
+    animations: customAnimations,
+    dispose: () => customAnimations.dispose()
   };
 }
