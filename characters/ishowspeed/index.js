@@ -1,6 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-const MODEL_URL = new URL("./model/ishowspeed-rigged.glb", import.meta.url).href;
+const MODEL_URL = new URL("./model/ishowspeed-rigged-fixed.glb", import.meta.url).href;
 
 async function loadCharacterGLB(loader) {
   const response = await fetch(MODEL_URL, { cache: "no-store" });
@@ -10,12 +10,12 @@ async function loadCharacterGLB(loader) {
 
   const data = await response.arrayBuffer();
   if (data.byteLength < 12) {
-    throw new Error(`The IShowSpeed model is incomplete: the server returned only ${data.byteLength} bytes. Upload ishowspeed-rigged.glb to characters/ishowspeed/model/.`);
+    throw new Error(`The IShowSpeed model is incomplete: the server returned only ${data.byteLength} bytes. Upload ishowspeed-rigged-fixed.glb to characters/ishowspeed/model/.`);
   }
 
   const header = new TextDecoder().decode(new Uint8Array(data, 0, 4));
   if (header !== "glTF") {
-    throw new Error("The IShowSpeed file is not a valid binary GLB. Re-upload ishowspeed-rigged.glb.");
+    throw new Error("The IShowSpeed file is not a valid binary GLB. Re-upload ishowspeed-rigged-fixed.glb.");
   }
 
   const declaredLength = new DataView(data).getUint32(8, true);
