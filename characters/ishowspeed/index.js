@@ -130,7 +130,14 @@ export async function createIShowSpeed(THREE) {
   // animation tracks continue to drive the imported skeleton and fingers.
   const mixer = new THREE.AnimationMixer(modelRoot);
   const customPoses = createCustomPoseController(THREE, modelRoot);
-  const clips = gltf.animations || [];
+  // The imported locomotion clips contain Hips.position root-motion tracks.
+  // World movement and jumping are already handled by movement-controller.js,
+  // so remove those tracks to stop the model sliding or drifting by itself.
+  const clips = (gltf.animations || []).map((sourceClip) => {
+    const clip = sourceClip.clone();
+    clip.tracks = clip.tracks.filter((track) => !/(^|\\.)Hips\\.position$/i.test(track.name));
+    return clip;
+  });
   const findClip = (...names) => clips.find((clip) => names.includes(clip.name.toLowerCase()));
 
   const idleClip = findClip("idle") || clips[0];
