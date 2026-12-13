@@ -43,6 +43,9 @@ try {
 
 scene.add(character.group);
 
+window.Jupiter2011 = window.Jupiter2011 || {};
+window.Jupiter2011.character = { animations: character.animations };
+
 const movement = createMovementController(THREE, character.group);
 const cameraRig = createThirdPersonCamera(THREE, camera, canvas, character.group);
 const hud = createHud();
@@ -79,4 +82,7 @@ window.addEventListener("beforeunload", () => {
   cameraRig.dispose();
   character.mixer.stopAllAction();
   character.dispose?.();
+  if (window.Jupiter2011?.character?.animations === character.animations) {
+    delete window.Jupiter2011.character;
+  }
 });
