@@ -1,11 +1,9 @@
 # IShowSpeed player model
 
-The game loads the Rigbake-exported character from:
+The game loads the repaired Rigbake-exported character from:
 
-`ishowspeed-rigged.glb`
+`ishowspeed-rigged-fixed.glb`
 
-The GLB contains one skinned character mesh, a 65-joint humanoid skeleton with finger joints, and four animation clips: `Idle`, `Walk`, `Sprint`, and `Jump`.
+Place the binary file in this directory. It contains the restored T-pose character geometry, skin weights, 65-joint humanoid skeleton with finger joints, and four animation clips: `Idle`, `Walk`, `Sprint`, and `Jump`.
 
-The loader keeps the game's outer movement root at floor level and offsets the imported model inside it. This prevents the movement controller's gravity from pulling the model origin below the floor. The animation mixer targets the imported GLTF scene so every skeleton joint remains connected to its animation tracks.
-
-The game normalizes the character to 1.8 world units tall, maps `Sprint` to Shift, and plays `Jump` while airborne. Keep the embedded skeleton, inverse bind matrices, skin weights, and animation clips when replacing this file.
+The game loader measures the skinned mesh's bind-pose vertex positions, keeps the outer movement root at floor level, and runs the animation mixer on the imported GLTF scene. The game maps `Sprint` to Shift and plays `Jump` while airborne. Keep the geometry, inverse bind matrices, skin weights, and animation clips together when replacing this file.
