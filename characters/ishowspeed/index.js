@@ -29,13 +29,13 @@ async function loadCharacterGLB(loader) {
 export async function createIShowSpeed(THREE) {
   const loader = new GLTFLoader();
   const gltf = await loadCharacterGLB(loader);
-  const group = gltf.scene;
+  const modelRoot = gltf.scene;
 
-  group.name = "IShowSpeed_Player";
-  group.userData.characterId = "ishowspeed";
-  group.userData.rigType = "RigbakeHumanoidWithFingerBones";
+  modelRoot.name = "IShowSpeed_Imported_Rig";
+  modelRoot.userData.characterId = "ishowspeed";
+  modelRoot.userData.rigType = "RigbakeHumanoidWithFingerBones";
 
-  group.traverse((object) => {
+  modelRoot.traverse((object) => {
     if (!object.isMesh) return;
     object.castShadow = true;
     object.receiveShadow = true;
@@ -45,19 +45,30 @@ export async function createIShowSpeed(THREE) {
     }
   });
 
-  // Keep the existing game scale and place the model's feet on the ground.
-  group.updateMatrixWorld(true);
-  const initialBounds = new THREE.Box3().setFromObject(group);
-  const initialSize = initialBounds.getSize(new THREE.Vector3());
-  if (initialSize.y > 0.0001) {
-    group.scale.multiplyScalar(1.8 / initialSize.y);
+  // Keep the movement root at y=0. The movement controller treats that
+  // origin as the floor, so only offset the imported model inside the actor.
+  modelRoot.updateMatrixWorld(true);
+  const sourceBounds = new THREE.Box3().setFromObject(modelRoot);
+  const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+  if (sourceSize.y <= 0.0001) {
+    throw new Error("The IShowSpeed GLB has no usable character height.");
   }
-  group.updateMatrixWorld(true);
-  const groundedBounds = new THREE.Box3().setFromObject(group);
-  group.position.y -= groundedBounds.min.y;
-  group.updateMatrixWorld(true);
 
-  const mixer = new THREE.AnimationMixer(group);
+  modelRoot.scale.multiplyScalar(1.8 / sourceSize.y);
+  modelRoot.updateMatrixWorld(true);
+
+  const scaledBounds = new THREE.Box3().setFromObject(modelRoot);
+  modelRoot.position.y -= scaledBounds.min.y;
+  modelRoot.updateMatrixWorld(true);
+
+  const actor = new THREE.Group();
+  actor.name = "IShowSpeed_Player";
+  actor.userData.characterId = "ishowspeed";
+  actor.add(modelRoot);
+
+  // The mixer must target the imported GLTF scene so all 65 rig joints,
+  // including the finger joints, receive their original animation tracks.
+  const mixer = new THREE.AnimationMixer(modelRoot);
   const clips = gltf.animations || [];
   const findClip = (...names) => clips.find((clip) => names.includes(clip.name.toLowerCase()));
 
@@ -101,23 +112,24 @@ export async function createIShowSpeed(THREE) {
 
     const nextAction = actions[nextName];
     if (nextAction !== activeAction) {
-      if (nextName === "jump") nextAction.reset();
+      nextAction.reset();
+      nextAction.enabled = true;
       nextAction.play();
-      activeAction.crossFadeTo(nextAction, 0.18, false);
+      activeAction.crossFadeTo(nextAction, 0.2, false);
       activeAction = nextAction;
       activeName = nextName;
     }
 
     mixer.update(delta);
 
-    // Once the jump clip finishes mid-air, hold its final pose until landing.
+    // Keep the final jump pose until the player lands.
     if (activeName === "jump" && activeAction.time >= jumpClip.duration) {
       activeAction.paused = true;
     }
   }
 
   return {
-    group,
+    group: actor,
     animate: update,
     mixer,
     clips: clips.map((clip) => clip.name)
