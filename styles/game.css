@@ -66,3 +66,14 @@ body { font-family: Inter, Arial, sans-serif; color: var(--white); user-select: 
   .look-button { padding: 8px 10px; font-size: 10px; }
 }
 @media (max-width: 410px) { .status { display: none; } .right-ui { width: 155px; } .control-row { gap: 5px; } }
+
+.gesture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 10px 13px 7px; }
+.gesture-item { display: flex; align-items: center; gap: 8px; min-width: 0; color: #dce0da; font-size: 10px; }
+.gesture-item .key { min-width: 22px; height: 21px; }
+.gesture-note { padding: 0 13px 10px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+@media (max-width: 700px) {
+  .gesture-grid { gap: 6px 8px; padding: 8px 10px 6px; }
+  .gesture-item { gap: 6px; font-size: 9px; }
+  .gesture-item .key { min-width: 20px; height: 19px; }
+  .gesture-note { padding: 0 10px 8px; font-size: 8px; }
+}
