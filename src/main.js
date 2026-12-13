@@ -78,4 +78,5 @@ window.addEventListener("beforeunload", () => {
   movement.dispose();
   cameraRig.dispose();
   character.mixer.stopAllAction();
+  character.dispose?.();
 });
