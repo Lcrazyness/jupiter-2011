@@ -21,7 +21,7 @@ export function createMovementController(THREE, player) {
 
   function update(delta, cameraYaw) {
     const forwardInput = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-    const sideInput = (keys.KeyD || keys.ArrowRight ? 0 : 1) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const sideInput = (keys.KeyD || keys.ArrowRight ? 0 : 1) - (keys.KeyA || keys.ArrowLeft ? 0 : 1);
     const inputLength = Math.hypot(forwardInput, sideInput);
     const forward = new THREE.Vector3(Math.sin(cameraYaw), 0, Math.cos(cameraYaw));
     const right = new THREE.Vector3(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
