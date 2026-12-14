@@ -3,29 +3,35 @@
 The player combines the GLB's base locomotion clips with custom procedural bone animations.
 
 ## Imported locomotion
-The rigged GLB supplies Idle, Walk, Sprint, and Jump. The loader removes the Hips.position root-motion track so world movement and jumping remain controlled by the game movement controller.
+The rigged GLB supplies `Idle`, `Walk`, `Sprint`, and `Jump`. The loader removes the `Hips.position` root-motion track so world movement and jumping remain controlled by the game movement controller.
 
-## Custom gestures
-animation-system.js layers keyframed local-bone rotation offsets on top of the active GLB clip. It indexes the actual bones in the imported Rigbake skeleton, including the finger joints, and crossfades between custom animations.
+## Rig-aware custom gestures
+`animation-system.js` uses the imported skeleton's actual child-joint directions to aim the upper arm and forearm segments. This avoids guessing rotation axes for the arm pose.
 
-Keyboard controls:
-- 1: looping wave
-- 2: point
-- 3: two-handed fist
-- 4: thumbs up
-- 5: peace sign
-- 6: open both hands
-- 0: clear the custom gesture
+The Rigbake finger chains run predominantly along local X. Finger curl is therefore applied around local Y (with mirrored signs for left and right hands), rather than rotating around the finger's lengthwise axis.
 
-Pressing the active gesture key again also fades it out. Locomotion continues underneath the upper-body and finger gesture.
+Keyboard gestures:
+- `1`: wave (raises the right arm and waves the wrist)
+- `2`: point (aims the right arm forward and extends the index finger)
+- `3`: fist (brings both arms forward and curls both hands)
+- `4`: thumbs up (raises the right hand and curls the other fingers)
+- `5`: peace sign (extends index and middle fingers)
+- `6`: open hands
+- `0`: clear the custom gesture
+
+All gestures fade between poses. Locomotion remains controlled by the imported animation clips and the game movement controller.
 
 ## Runtime API
-The active character exposes the animation system at window.Jupiter2011.character.animations:
-- play(name, options) — play a registered animation.
-- setPose(name, fadeSeconds) — apply a non-looping pose.
-- stop(fadeSeconds) — fade the custom layer away.
-- register(name, definition) — add a custom keyframed animation.
-- list() — list registered animation names.
-- getBoneNames() — list bone names found in the loaded rig.
+The active character exposes the system at `window.Jupiter2011.character.animations`:
+- `play(name, options)` — play a registered animation.
+- `setPose(name, fadeSeconds)` — apply a non-looping pose.
+- `stop(fadeSeconds)` — fade the custom layer away.
+- `register(name, definition)` — add custom keyframed bone rotations or direction tracks.
+- `list()` — list registered animation names.
+- `getBoneNames()` — list bone names in the loaded rig.
 
-Custom animation definitions use radians for Euler rotations and seconds for keyframe times. The tracks object maps each exact bone name to an array of [time, [x, y, z]] keyframes.
+Custom rotation tracks use radians and seconds: `tracks: { Head: [[0, [0, 0, 0]], [0.5, [0.25, 0, 0]]] }`.
+
+Direction tracks aim a bone's child segment in character-local space: `directions: { RightArm: [[0, [-0.1, 0.8, 0.5]]] }`.
+
+Finger curls are specified in radians per side, for example `fingerCurls: { Right: { default: 1.1, Index: 0 } }`.
