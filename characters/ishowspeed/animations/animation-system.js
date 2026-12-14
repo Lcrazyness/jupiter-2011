@@ -131,6 +131,24 @@ export function createCharacterAnimationSystem(THREE, modelRoot, options = {}) {
   let currentAction = null;
   let transition = null;
   let disposed = false;
+  const basePose = new Map();
+
+  // Custom gestures are layered after the GLB mixer. Save the unmodified
+  // local rotations so they can be restored before the next mixer update.
+  function restoreBasePose() {
+    for (const [boneName, quaternion] of basePose) {
+      const bone = boneMap.get(boneName);
+      if (bone) bone.quaternion.copy(quaternion);
+    }
+    basePose.clear();
+  }
+
+  function captureBasePose() {
+    basePose.clear();
+    for (const [boneName, bone] of boneMap) {
+      basePose.set(boneName, bone.quaternion.clone());
+    }
+  }
 
   function createAction(name, definition, overrides = {}) {
     return {
@@ -389,6 +407,8 @@ export function createCharacterAnimationSystem(THREE, modelRoot, options = {}) {
 
   function update(delta) {
     if (disposed) return;
+    // Snapshot the pose written by the GLB mixer before adding custom offsets.
+    captureBasePose();
     const step = Math.max(0, Math.min(delta, 0.05));
     advance(currentAction, step);
     if (transition?.from) advance(transition.from, step);
@@ -411,12 +431,14 @@ export function createCharacterAnimationSystem(THREE, modelRoot, options = {}) {
 
   function dispose() {
     if (disposed) return;
+    restoreBasePose();
     disposed = true;
     window.removeEventListener("keydown", onKeyDown);
   }
 
   return {
     update,
+    restoreBasePose,
     play,
     setPose: (name, fadeSeconds = 0.22) => play(name, { loop: false, fadeSeconds }),
     stop,
