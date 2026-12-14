@@ -188,6 +188,7 @@ export async function createIShowSpeed(THREE) {
       activeName = nextName;
     }
 
+    customAnimations.restoreBasePose();
     mixer.update(delta);
     customAnimations.update(delta);
 
